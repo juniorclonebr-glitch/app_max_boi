@@ -1,0 +1,141 @@
+/* ===== Tela de login — identidade MaxBoi ===== */
+
+body.login {
+  background: var(--cor-fundo);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  padding-bottom: 20px;
+}
+
+.tela-login {
+  width: 100%;
+  max-width: 400px;
+  background: var(--cor-superficie);
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(42, 35, 32, .12);
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+}
+
+.login-topo {
+  background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-primaria-escura) 100%);
+  padding: 28px 24px 24px;
+  text-align: center;
+  border-bottom: 3px solid var(--cor-dourado);
+}
+
+.login-topo .marca {
+  align-items: center;
+}
+
+.login-topo .marca .nome {
+  font-family: var(--fonte-titulo);
+  font-size: 2rem;
+  color: var(--cor-dourado-claro);
+  letter-spacing: 1px;
+}
+
+.login-topo .marca .slogan {
+  color: rgba(255,255,255,.8);
+  font-size: .7rem;
+  letter-spacing: 2px;
+  margin-top: 4px;
+}
+
+.login-topo p {
+  color: rgba(255,255,255,.85);
+  font-size: .85rem;
+  margin-top: 12px;
+}
+
+.login-corpo {
+  padding: 24px;
+}
+
+.login-corpo label {
+  display: block;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--cor-texto);
+  margin-top: 14px;
+  margin-bottom: 6px;
+}
+
+.login-corpo label:first-child {
+  margin-top: 0;
+}
+
+.login-corpo input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+  font-size: 1rem;
+  font-family: var(--fonte-corpo);
+  background: #fff;
+  color: var(--cor-texto);
+  transition: border .2s ease, box-shadow .2s ease;
+}
+
+.login-corpo input:focus {
+  outline: none;
+  border-color: var(--cor-dourado);
+  box-shadow: 0 0 0 3px rgba(184,144,74,.18);
+}
+
+.login-corpo .btn-entrar {
+  width: 100%;
+  background: var(--cor-primaria);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: var(--fonte-corpo);
+  cursor: pointer;
+  margin-top: 18px;
+  transition: background .2s ease;
+}
+
+.login-corpo .btn-entrar:hover {
+  background: var(--cor-primaria-escura);
+}
+
+.login-corpo .btn-cadastrar {
+  width: 100%;
+  background: transparent;
+  color: var(--cor-primaria);
+  border: 1px solid var(--cor-dourado);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: .9rem;
+  font-weight: 600;
+  font-family: var(--fonte-corpo);
+  cursor: pointer;
+  margin-top: 12px;
+  transition: all .2s ease;
+}
+
+.login-corpo .btn-cadastrar:hover {
+  background: rgba(184,144,74,.1);
+}
+
+.login-corpo .erro {
+  color: var(--cor-perigo);
+  font-size: .85rem;
+  margin-top: 12px;
+  min-height: 1.2em;
+  text-align: center;
+}
+
+.login-rodape {
+  padding: 14px 24px 20px;
+  text-align: center;
+  font-size: .72rem;
+  color: var(--cor-texto-suave);
+  letter-spacing: .3px;
+}

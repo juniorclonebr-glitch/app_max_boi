@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Master — Supermercado</title>
+   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="tema.css">
+</head>
+<body>
+
+    <header>
+    <div class="marca">
+      <span class="nome">MaxBoi</span>
+      <span class="slogan">Master</span>
+    </div>
+    <nav class="nav-admin">
+      <a href="admin.html">Pedidos</a>
+      <a href="gestao.html">Gestão</a>
+      <a href="master.html" class="ativo">Master</a>
+    </nav>
+    <button class="btn-sair" onclick="sair()">Sair</button>
+  </header>
+
+  <section class="admin-produtos">
+
+    <h2>Adicionar perfil a um usuário existente</h2>
+    <form id="formPerfil" class="form-produto">
+      <label>UUID do usuário (Authentication → Users)</label>
+      <input type="text" id="perfilUserId" required>
+
+      <label>Nome</label>
+      <input type="text" id="perfilNome" required>
+
+      <label>Papel</label>
+      <select id="perfilPapel" required>
+        <option value="cliente">cliente</option>
+        <option value="funcionario">funcionario</option>
+        <option value="gestor">gestor</option>
+        <option value="entregador">entregador</option>
+        <option value="master">master</option>
+      </select>
+
+      <button type="submit" class="btn-salvar">Salvar perfil</button>
+    </form>
+
+    <h2>Usuários cadastrados</h2>
+    <div id="listaPerfis"></div>
+
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="auth.js"></script>
+  <script src="master.js"></script>
+</body>
+</html>

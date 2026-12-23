@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar — MaxBoi Supermercados</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tema.css">
+  <link rel="stylesheet" href="login.css">
+</head>
+<body class="login">
+
+  <div class="tela-login">
+    <div class="login-topo">
+      <div class="marca">
+        <span class="nome">MaxBoi</span>
+        <span class="slogan">SUPERMERCADOS</span>
+      </div>
+      <p>Entre para continuar</p>
+    </div>
+
+    <div class="login-corpo">
+      <form id="formLogin">
+        <label>E-mail</label>
+        <input type="email" id="campoEmail" required>
+
+        <label>Senha</label>
+        <input type="password" id="campoSenha" required>
+
+        <button type="submit" class="btn-entrar">Entrar</button>
+      </form>
+
+      <button class="btn-cadastrar" onclick="mostrarCadastro()">Criar conta</button>
+
+      <form id="formCadastro" style="display:none">
+        <label>Nome</label>
+        <input type="text" id="cadNome" required>
+
+        <label>E-mail</label>
+        <input type="email" id="cadEmail" required>
+
+        <label>Senha</label>
+        <input type="password" id="cadSenha" required minlength="6">
+
+        <button type="submit" class="btn-entrar">Cadastrar</button>
+        <button type="button" class="btn-cadastrar" onclick="mostrarLogin()">Já tenho conta</button>
+      </form>
+
+      <p id="mensagem" class="erro"></p>
+    </div>
+
+    <div class="login-rodape">
+      MaxBoi Supermercados · Compre com praticidade
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    function mostrarCadastro() {
+      document.getElementById("formLogin").style.display = "none";
+      document.querySelector(".btn-cadastrar").style.display = "none";
+      document.getElementById("formCadastro").style.display = "block";
+      document.getElementById("mensagem").textContent = "";
+    }
+    function mostrarLogin() {
+      document.getElementById("formCadastro").style.display = "none";
+      document.getElementById("formLogin").style.display = "block";
+      document.querySelector(".btn-cadastrar").style.display = "block";
+      document.getElementById("mensagem").textContent = "";
+    }
+
+    // ===== Login =====
+    document.getElementById("formLogin").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const email = document.getElementById("campoEmail").value.trim();
+      const senha = document.getElementById("campoSenha").value;
+
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password: senha });
+      if (error) {
+        document.getElementById("mensagem").textContent = "E-mail ou senha incorretos.";
+        return;
+      }
+      await redirecionarPorPapel();
+    });
+
+    // ===== Cadastro (sempre como cliente) =====
+    document.getElementById("formCadastro").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const nome = document.getElementById("cadNome").value.trim();
+      const email = document.getElementById("cadEmail").value.trim();
+      const senha = document.getElementById("cadSenha").value;
+
+      const { data, error } = await supabaseClient.auth.signUp({ email, password: senha });
+      if (error) {
+        document.getElementById("mensagem").textContent = "Erro ao cadastrar: " + error.message;
+        return;
+      }
+
+      if (data.user) {
+        await supabaseClient.from("perfis").insert({
+          user_id: data.user.id,
+          papel: "cliente",
+          nome: nome,
+        });
+      }
+      await redirecionarPorPapel();
+    });
+
+    // ===== Redireciona conforme o papel =====
+    async function redirecionarPorPapel() {
+      const user = await obterUsuario();
+      if (!user) return;
+      const { data } = await supabaseClient
+        .from("perfis")
+        .select("papel")
+        .eq("user_id", user.id)
+        .single();
+
+      const papel = data ? data.papel : "cliente";
+      if (papel === "master") window.location.href = "master.html";
+      else if (papel === "gestor") window.location.href = "gestao.html";
+      else if (papel === "funcionario") window.location.href = "admin.html";
+      else if (papel === "entregador") window.location.href = "entregador.html";
+      else window.location.href = "index.html";
+    }
+
+    // Se já estiver logado ao abrir o login, redireciona
+    (async () => {
+      const user = await obterUsuario();
+      if (user) await redirecionarPorPapel();
+    })();
+  </script>
+</body>
+</html>

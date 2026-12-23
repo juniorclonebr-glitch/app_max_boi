@@ -1,0 +1,217 @@
+/* ===== Estilos específicos da tela do lojista ===== */
+
+.pedido {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+}
+
+.pedido .cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.pedido .cliente { font-weight: 700; }
+
+.pedido .status {
+  font-size: .75rem;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #fff3cd;
+  color: #856404;
+  font-weight: 600;
+}
+
+.pedido .status.em-separacao { background: #cce5ff; color: #004085; }
+.pedido .status.enviado { background: #d4edda; color: #155724; }
+
+.pedido .itens {
+  font-size: .9rem;
+  color: #555;
+  margin: 8px 0;
+}
+
+.pedido .total { font-weight: 700; color: #2e7d32; }
+
+.pedido .acoes {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pedido .acoes button {
+  flex: 1;
+  border: none;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: .85rem;
+  cursor: pointer;
+}
+
+.btn-separar { background: #007bff; color: #fff; }
+.btn-enviar { background: #2e7d32; color: #fff; }
+
+.vazio { text-align: center; padding: 40px; color: #888; }
+.admin-produtos {
+  padding: 12px;
+}
+
+.admin-produtos h2, h2 {
+  padding: 12px 12px 0;
+  font-size: 1.1rem;
+}
+
+.form-produto {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 12px 0;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+}
+
+.form-produto label {
+  display: block;
+  font-size: .85rem;
+  font-weight: 600;
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+.form-produto input[type="text"],
+.form-produto input[type="number"] {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.form-produto .checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.form-produto .checkbox input {
+  width: auto;
+}
+
+.btn-salvar {
+  background: #2e7d32;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  width: 100%;
+  margin-top: 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-cancelar {
+  background: #eee;
+  border: none;
+  border-radius: 8px;
+  padding: 8px;
+  width: 100%;
+  margin-top: 6px;
+  cursor: pointer;
+}
+
+.item-produto-admin {
+  background: #fff;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+
+.item-produto-admin .info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.item-produto-admin .nome { font-weight: 600; }
+.item-produto-admin .preco { color: #2e7d32; font-weight: 700; }
+.item-produto-admin .tags { font-size: .75rem; color: #666; }
+
+.item-produto-admin .acoes {
+  display: flex;
+  gap: 6px;
+}
+
+.item-produto-admin .acoes button {
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: .8rem;
+  cursor: pointer;
+}
+
+.btn-editar { background: #007bff; color: #fff; }
+.btn-excluir { background: #dc3545; color: #fff; }
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-sair {
+  background: rgba(255,255,255,.2);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: .85rem;
+  cursor: pointer;
+}
+
+.btn-sair:hover {
+  background: rgba(255,255,255,.35);
+}
+
+.nav-admin {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-admin a {
+  color: #fff;
+  text-decoration: none;
+  font-size: .9rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.15);
+}
+
+.nav-admin a.ativo {
+  background: #fff;
+  color: #2e7d32;
+  font-weight: 600;
+}
+.btn-maps {
+  display: block;
+  text-align: center;
+  background: #4285f4;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: .85rem;
+  font-weight: 600;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.btn-maps:hover { background: #3367d6; }

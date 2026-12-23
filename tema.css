@@ -1,0 +1,373 @@
+/* ===== Identidade visual MaxBoi Supermercados ===== */
+
+:root {
+  /* Cores da marca */
+  --cor-primaria: #6b1f2a;      /* marsala / bordô escuro */
+  --cor-primaria-escura: #4a141c;
+  --cor-primaria-clara: #8a2c3a;
+  --cor-dourado: #b8904a;
+  --cor-dourado-claro: #d4b06a;
+  --cor-dourado-escuro: #8a6a32;
+
+  /* Cores neutras */
+  --cor-fundo: #f7f5f2;
+  --cor-superficie: #ffffff;
+  --cor-texto: #2a2320;
+  --cor-texto-suave: #6e625c;
+  --cor-borda: #e4ddd6;
+
+  /* Cores de status */
+  --cor-sucesso: #2e6b3e;
+  --cor-alerta: #b8860b;
+  --cor-perigo: #a12626;
+  --cor-info: #3a5a7a;
+
+  /* Tipografia */
+  --fonte-titulo: "Playfair Display", Georgia, "Times New Roman", serif;
+  --fonte-corpo: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Forma */
+  --raio: 12px;
+  --sombra: 0 2px 10px rgba(42, 35, 32, .08);
+}
+
+/* Fonte do Google (elegante, não cursiva) */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+/* ===== Base ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--fonte-corpo);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  padding-bottom: 80px;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  letter-spacing: .2px;
+}
+
+/* ===== Header com a marca ===== */
+header {
+  background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-primaria-escura) 100%);
+  color: #fff;
+  padding: 16px 18px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.15);
+  border-bottom: 3px solid var(--cor-dourado);
+}
+
+header h1 {
+  font-size: 1.35rem;
+  color: var(--cor-dourado-claro);
+  letter-spacing: .5px;
+}
+
+/* Marca textual (substitua pelo PNG quando tiver) */
+.marca {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.marca .nome {
+  font-family: var(--fonte-titulo);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--cor-dourado-claro);
+  letter-spacing: .5px;
+}
+
+.marca .slogan {
+  font-size: .7rem;
+  color: rgba(255,255,255,.75);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* ===== Botões ===== */
+.btn-sair,
+.btn-primario,
+.btn-secundario {
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: .85rem;
+  font-family: var(--fonte-corpo);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.btn-sair {
+  background: rgba(255,255,255,.15);
+  color: #fff;
+  border: 1px solid rgba(212,176,106,.5);
+}
+
+.btn-sair:hover {
+  background: rgba(212,176,106,.25);
+}
+
+.btn-primario {
+  background: var(--cor-primaria);
+  color: #fff;
+}
+
+.btn-primario:hover { background: var(--cor-primaria-escura); }
+
+.btn-secundario {
+  background: var(--cor-dourado);
+  color: var(--cor-texto);
+}
+
+.btn-secundario:hover { background: var(--cor-dourado-claro); }
+
+/* ===== Navegação admin ===== */
+.nav-admin {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nav-admin a {
+  color: #fff;
+  text-decoration: none;
+  font-size: .85rem;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(212,176,106,.35);
+  transition: all .2s ease;
+}
+
+.nav-admin a.ativo {
+  background: var(--cor-dourado);
+  color: var(--cor-primaria-escura);
+  font-weight: 700;
+  border-color: var(--cor-dourado);
+}
+
+/* ===== Cards de produto (cliente) ===== */
+.produtos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 14px;
+}
+
+.produto {
+  background: var(--cor-superficie);
+  border-radius: var(--raio);
+  padding: 14px;
+  box-shadow: var(--sombra);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--cor-borda);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.produto:active { transform: scale(.98); }
+
+.produto .emoji { font-size: 2.2rem; text-align: center; }
+.produto .nome { font-weight: 600; font-size: .95rem; color: var(--cor-texto); }
+.produto .preco { color: var(--cor-primaria); font-weight: 700; font-size: 1.05rem; }
+
+.produto button {
+  background: var(--cor-primaria);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.produto button:active { background: var(--cor-primaria-escura); }
+
+.produto.destaque {
+  border: 2px solid var(--cor-dourado);
+  background: linear-gradient(180deg, #fffdf8 0%, #fff 100%);
+}
+
+.produto.oferta {
+  border: 2px solid var(--cor-perigo);
+}
+
+.produto .tag {
+  font-size: .68rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+  align-self: flex-start;
+}
+
+.produto .tag.destaque {
+  background: var(--cor-dourado-claro);
+  color: var(--cor-primaria-escura);
+}
+
+.produto .tag.oferta {
+  background: #f8d7da;
+  color: var(--cor-perigo);
+}
+
+.produto .preco-antigo {
+  font-size: .8rem;
+  color: #999;
+  text-decoration: line-through;
+}
+
+.produto .preco.oferta { color: var(--cor-perigo); }
+
+/* ===== Barra do carrinho ===== */
+.barra-carrinho {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--cor-superficie);
+  border-top: 3px solid var(--cor-dourado);
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 -2px 12px rgba(0,0,0,.1);
+}
+
+.barra-carrinho .total {
+  font-weight: 700;
+  color: var(--cor-primaria);
+  font-size: 1.05rem;
+}
+
+.barra-carrinho button {
+  background: var(--cor-primaria);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 11px 20px;
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.barra-carrinho button:active { background: var(--cor-primaria-escura); }
+
+/* ===== Modais ===== */
+.modal-fundo {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(42, 35, 32, .55);
+  z-index: 20;
+  align-items: flex-end;
+}
+
+.modal-fundo.aberto { display: flex; }
+
+.modal {
+  background: var(--cor-superficie);
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  border-radius: 16px 16px 0 0;
+  padding: 18px;
+  border-top: 3px solid var(--cor-dourado);
+}
+
+.modal h2 {
+  font-size: 1.15rem;
+  margin-bottom: 12px;
+  color: var(--cor-primaria);
+}
+
+.item-carrinho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.item-carrinho .qtd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.item-carrinho .qtd button {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--cor-borda);
+  background: #fff;
+  cursor: pointer;
+  color: var(--cor-primaria);
+}
+
+.modal .fechar {
+  background: #eee;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  width: 100%;
+  margin-top: 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.modal .finalizar {
+  background: var(--cor-primaria);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  width: 100%;
+  margin-top: 8px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.modal .finalizar:hover { background: var(--cor-primaria-escura); }
+
+/* ===== Formulários ===== */
+#formCadastro label {
+  display: block;
+  font-size: .85rem;
+  font-weight: 600;
+  margin-top: 12px;
+  margin-bottom: 4px;
+  color: var(--cor-texto);
+}
+
+#formCadastro input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  font-size: 1rem;
+  background: #fff;
+}
+
+#formCadastro input:focus {
+  outline: none;
+  border-color: var(--cor-dourado);
+  box-shadow: 0 0 0 3px rgba(184,144,74,.15);
+}
+
+.acoes-header { display: flex; gap: 6px; }

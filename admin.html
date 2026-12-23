@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedidos — Supermercado</title>
+    <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="tema.css">
+</head>
+<body>
+
+    <header>
+    <div class="marca">     <img src="logo-maxboi.png" alt="MaxBoi Supermercados" style="height:44px;">
+      <span class="nome">MaxBoi</span>
+      <span class="slogan">Pedidos</span>
+    </div>
+    <nav class="nav-admin">
+      <a href="admin.html" class="ativo">Pedidos</a>
+      <a href="gestao.html">Gestão</a>
+    </nav>
+    <button class="btn-sair" onclick="sair()">Sair</button>
+  </header>
+
+  <section class="admin-produtos">
+    <h2>Produtos</h2>
+
+    <form id="formProduto" class="form-produto">
+      <input type="hidden" id="produtoId">
+      <label>Nome</label>
+      <input type="text" id="produtoNome" required>
+
+      <label>Preço (R$)</label>
+      <input type="number" id="produtoPreco" step="0.01" min="0" required>
+
+      <label>Emoji</label>
+      <input type="text" id="produtoEmoji" placeholder="🍚" maxlength="4">
+
+      <label>Categoria</label>
+      <input type="text" id="produtoCategoria" placeholder="Geral">
+
+      <label class="checkbox">
+        <input type="checkbox" id="produtoDestaque"> Destaque
+      </label>
+
+      <label class="checkbox">
+        <input type="checkbox" id="produtoOferta"> Oferta
+      </label>
+
+      <label>Preço da oferta (R$)</label>
+      <input type="number" id="produtoPrecoOferta" step="0.01" min="0">
+
+      <button type="submit" class="btn-salvar">Salvar produto</button>
+      <button type="button" class="btn-cancelar" onclick="limparFormProduto()">Limpar</button>
+    </form>
+
+    <div id="listaProdutosAdmin"></div>
+  </section>
+<a href="master.html">Master</a>
+  <h2>Pedidos</h2>
+  <main id="listaPedidos"></main>
+  <main id="listaPedidos"></main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    (async () => {
+      const sessao = await protegerPagina();
+      if (!sessao) return;
+      if (!["funcionario", "gestor"].includes(sessao.papel)) {
+        alert("Acesso restrito a funcionários.");
+        window.location.href = "login.html";
+      }
+    })();
+  </script>
+  <script src="admin.js"></script>
+    <script>
+    (async () => {
+      const sessao = await protegerPagina();
+      if (!sessao) return;
+      if (!["funcionario", "gestor"].includes(sessao.papel)) {
+        alert("Acesso restrito a funcionários.");
+        window.location.href = "login.html";
+        return;
+      }
+      // Esconde o link "Gestão" para funcionários
+      if (sessao.papel !== "gestor") {
+        const linkGestao = document.querySelector('.nav-admin a[href="gestao.html"]');
+        if (linkGestao) linkGestao.style.display = "none";
+      }
+    })();
+    if (sessao.papel !== "master") {
+  const linkMaster = document.querySelector('.nav-admin a[href="master.html"]');
+  if (linkMaster) linkMaster.style.display = "none";
+}
+  </script>
+  
+  <script src="admin.js"></script>
+</body>
+</html>

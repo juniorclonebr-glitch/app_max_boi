@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>MaxBoi Supermercados</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tema.css">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body class="home">
+
+  <!-- Cabeçalho escuro -->
+  <header class="home-header">
+    <div class="endereco-box">
+      <span class="pin">📍</span>
+      <div class="endereco-texto">
+        <small>Entregar em</small>
+        <strong id="enderecoCliente">Definir endereço</strong>
+      </div>
+      <span class="seta">▾</span>
+    </div>
+    <div class="busca-box">
+      <span>🔍</span>
+      <input type="search" id="campoBusca" placeholder="Buscar um produto" oninput="filtrarProdutos()">
+    </div>
+  </header>
+
+  <!-- Banner promocional -->
+  <section class="banner">
+    <div class="banner-conteudo">
+      <span class="banner-selo">OFERTAS DA SEMANA</span>
+      <h2>Preços especiais<br>só no MaxBoi</h2>
+      <p>Produtos selecionados com desconto</p>
+    </div>
+  </section>
+
+  <!-- Categorias -->
+  <section class="categorias" id="listaCategorias"></section>
+
+  <!-- Conteúdo dinâmico -->
+     <section class="banner">
+    ...
+  </section>
+
+  <section class="categorias" id="listaCategorias"></section>
+
+  <main id="conteudoHome"></main>
+
+  <!-- Barra flutuante do carrinho -->
+  <div class="barra-carrinho-flutuante" id="barraCarrinho" onclick="abrirCarrinho()">
+    <div class="barra-esquerda">
+      <span class="icone-carrinho">🛒</span>
+      <div>
+        <small>Total</small>
+        <strong id="totalBarra">R$ 0,00</strong>
+      </div>
+    </div>
+    <div class="barra-direita">
+      <span id="qtdItens">0 itens</span>
+      <span>›</span>
+    </div>
+  </div>
+
+  <!-- Menu inferior -->
+  <nav class="menu-inferior">
+    <button class="ativo" onclick="irParaHome()">
+      <span>🏠</span>
+      <small>Início</small>
+    </button>
+    <button onclick="abrirMeusPedidos()">
+      <span>📦</span>
+      <small>Pedidos</small>
+    </button>
+    <button onclick="abrirPerfil()">
+      <span>👤</span>
+      <small>Perfil</small>
+    </button>
+    <button onclick="sair()">
+      <span>🚪</span>
+      <small>Sair</small>
+    </button>
+  </nav>
+
+  <!-- Modal do carrinho -->
+  <div class="modal-fundo" id="modalFundo">
+    <div class="modal">
+      <h2>Seu carrinho</h2>
+      <div id="itensCarrinho"></div>
+      <button class="finalizar" onclick="finalizarPedido()">Finalizar pedido</button>
+      <button class="fechar" onclick="fecharCarrinho()">Continuar comprando</button>
+    </div>
+  </div>
+    <div class="modal-fundo" id="modalFundo">
+    <div class="modal">
+      <div class="modal-cabecalho">
+        <h2>Seu carrinho</h2>
+        <button class="btn-limpar" onclick="limparCarrinho()">Limpar</button>
+      </div>
+      <div id="itensCarrinho"></div>
+      <button class="finalizar" onclick="finalizarPedido()">Finalizar pedido</button>
+      <button class="fechar" onclick="fecharCarrinho()">Continuar comprando</button>
+    </div>
+  </div>
+
+  <!-- Modal de cadastro -->
+  <div class="modal-fundo" id="modalCadastro">
+    <div class="modal">
+      <h2>Seus dados</h2>
+      <form id="formCadastro">
+        <label>Nome</label>
+        <input type="text" id="campoNome" placeholder="Seu nome" required>
+        <label>Telefone</label>
+        <input type="tel" id="campoTelefone" placeholder="(11) 99999-9999" required>
+        <label>Endereço de entrega</label>
+        <input type="text" id="campoEndereco" placeholder="Rua, número, bairro, cidade" required>
+        <button type="submit" class="finalizar">Salvar e continuar</button>
+        <button type="button" class="fechar" onclick="fecharCadastro()">Cancelar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Meus Pedidos -->
+  <div class="modal-fundo" id="modalMeusPedidos">
+    <div class="modal">
+      <h2>Meus pedidos</h2>
+      <div id="listaMeusPedidos"></div>
+      <button class="fechar" onclick="fecharMeusPedidos()">Fechar</button>
+    </div>
+  </div>
+
+  <!-- Modal Perfil -->
+  <div class="modal-fundo" id="modalPerfil">
+    <div class="modal">
+      <h2>Meu perfil</h2>
+      <div id="dadosPerfil"></div>
+      <button class="fechar" onclick="fecharPerfil()">Fechar</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    (async () => {
+      const sessao = await protegerPagina();
+      if (!sessao) return;
+      iniciarHome();
+    })();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+/* ===== Home estilo app de supermercado ===== */
+
+body.home {
+  background: #f2f2f2;
+  padding-bottom: 130px;
+}
+
+/* Cabeçalho escuro (usando marsala da marca) */
+.home-header {
+  background: linear-gradient(180deg, var(--cor-primaria-escura) 0%, var(--cor-primaria) 100%);
+  padding: 12px 14px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: block;
+}
+
+.endereco-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.endereco-box .pin { font-size: 1.1rem; }
+
+.endereco-texto {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  flex: 1;
+}
+
+.endereco-texto small {
+  font-size: .65rem;
+  color: rgba(255,255,255,.7);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.endereco-texto strong {
+  font-size: .85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}
+
+.endereco-box .seta { font-size: .8rem; opacity: .8; }
+
+.busca-box {
+  background: #fff;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  padding: 8px 14px;
+  gap: 8px;
+}
+
+.busca-box input {
+  border: none;
+  outline: none;
+  flex: 1;
+  font-size: .9rem;
+  font-family: var(--fonte-corpo);
+  background: transparent;
+}
+
+/* Banner */
+.banner {
+  margin: 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(120deg, var(--cor-primaria) 0%, var(--cor-primaria-clara) 60%, var(--cor-dourado) 130%);
+  color: #fff;
+  padding: 20px 18px;
+  box-shadow: var(--sombra);
+  position: relative;
+}
+
+.banner-selo {
+  background: var(--cor-dourado);
+  color: var(--cor-primaria-escura);
+  font-size: .65rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  letter-spacing: .8px;
+}
+
+.banner h2 {
+  font-family: var(--fonte-titulo);
+  font-size: 1.3rem;
+  margin: 8px 0 4px;
+  line-height: 1.2;
+}
+
+.banner p {
+  font-size: .8rem;
+  opacity: .9;
+}
+
+/* Categorias */
+.categorias {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 8px 14px 14px;
+  scrollbar-width: none;
+}
+
+.categorias::-webkit-scrollbar { display: none; }
+
+.categoria {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 64px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+}
+
+.categoria .icone {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,.08);
+  border: 2px solid transparent;
+  transition: border .2s;
+}
+
+.categoria.ativa .icone {
+  border-color: var(--cor-dourado);
+}
+
+.categoria small {
+  font-size: .7rem;
+  color: var(--cor-texto);
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Seções */
+.secao {
+  padding: 4px 0 10px;
+}
+
+.secao-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 14px;
+}
+
+.secao-cabecalho h3 {
+  font-family: var(--fonte-corpo);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+
+.secao-cabecalho button {
+  background: none;
+  border: none;
+  color: var(--cor-primaria);
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Carrossel horizontal de cards */
+.linha-produtos {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 0 14px 12px;
+  scrollbar-width: none;
+}
+
+.linha-produtos::-webkit-scrollbar { display: none; }
+
+.card-produto {
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px;
+  min-width: 150px;
+  max-width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  border: 1px solid #eee;
+}
+
+.card-produto .desconto {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: #2e8b57;
+  color: #fff;
+  font-size: .65rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.card-produto .imagem {
+  font-size: 2.6rem;
+  text-align: center;
+  margin: 8px 0 4px;
+}
+
+.card-produto .nome {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--cor-texto);
+  line-height: 1.25;
+  min-height: 2.5em;
+  overflow: hidden;
+}
+
+.card-produto .preco-linha {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.card-produto .preco {
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--cor-primaria);
+}
+
+.card-produto .preco-antigo {
+  font-size: .7rem;
+  color: #999;
+  text-decoration: line-through;
+}
+
+.card-produto .btn-add {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #2e8b57;
+  color: #fff;
+  border: none;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(46,139,87,.4);
+}
+
+/* Barra flutuante do carrinho */
+.barra-carrinho-flutuante {
+  position: fixed;
+  bottom: 64px;
+  left: 12px;
+  right: 12px;
+  background: #1b8f6a;
+  color: #fff;
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,.2);
+  cursor: pointer;
+  z-index: 25;
+}
+
+.barra-esquerda {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icone-carrinho { font-size: 1.4rem; }
+
+.barra-esquerda small {
+  display: block;
+  font-size: .65rem;
+  opacity: .85;
+}
+
+.barra-esquerda strong { font-size: 1rem; }
+
+.barra-direita {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+/* Menu inferior */
+.menu-inferior {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #fff;
+  border-top: 1px solid #e5e5e5;
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 0 10px;
+  z-index: 26;
+  box-shadow: 0 -2px 10px rgba(0,0,0,.06);
+}
+
+.menu-inferior button {
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #777;
+  font-size: .65rem;
+  cursor: pointer;
+  padding: 4px 12px;
+}
+
+.menu-inferior button span { font-size: 1.25rem; }
+
+.menu-inferior button.ativo {
+  color: var(--cor-primaria);
+  font-weight: 700;
+}
+
+/* Ajustes do modal antigo para o novo layout */
+.modal-fundo { z-index: 40; }
+.barra-carrinho-flutuante {
+  background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-primaria-escura) 100%);
+}
+.card-produto .btn-add {
+  background: var(--cor-primaria);
+  box-shadow: 0 2px 6px rgba(107,31,42,.4);
+}
+.card-produto {
+  min-width: 160px;
+  max-width: 160px;
+}
+
+.card-produto .preco {
+  font-size: .9rem;
+}
+.modal-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.modal-cabecalho h2 {
+  margin-bottom: 0;
+}
+
+.btn-limpar {
+  background: transparent;
+  color: var(--cor-perigo);
+  border: 1px solid var(--cor-perigo);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: .75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-limpar:hover {
+  background: var(--cor-perigo);
+  color: #fff;
+}
+
+.btn-remover-item {
+  background: transparent;
+  border: none;
+  color: var(--cor-perigo);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0 4px;
+}
