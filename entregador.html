@@ -3,22 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Entregas — Supermercado</title>
-    <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="admin.css">
+  <title>Entregas — MaxBoi Supermercados</title>
+  <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="tema.css">
+  <link rel="stylesheet" href="admin.css">
 </head>
-<body>
+<body class="painel">
 
-    <header>
-    <div class="marca">
-      <span class="nome">MaxBoi</span>
-      <span class="slogan">Entregas</span>
+  <header class="painel-header">
+    <div class="marca marca-logo">
+      <img src="imagens/logo-maxboi.png" alt="MaxBoi Supermercados"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="marca-texto" style="display:none;">
+        <span class="nome">MaxBoi</span>
+        <span class="slogan">Entregas</span>
+      </div>
     </div>
+    <span class="painel-titulo">🛵 Entregas</span>
     <button class="btn-sair" onclick="sair()">Sair</button>
   </header>
 
-  <main id="listaEntregas"></main>
+  <main id="listaEntregas" class="painel-lista"></main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>

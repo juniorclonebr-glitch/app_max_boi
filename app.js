@@ -1,6 +1,9 @@
 let produtos = [];
 let carrinho = [];
 let categoriaAtiva = "Todos";
+let bannerIndex = 0;
+let bannerTotal = 0;
+let bannerTimer = null;
 
 // ===== Inicialização =====
 async function iniciarHome() {
@@ -98,13 +101,16 @@ function renderizarHome() {
     return matchCategoria && matchBusca;
   });
 
+  // Atualiza o banner com os destaques do banco
+  renderizarBanner(produtos);
+
   if (filtrados.length === 0) {
     main.innerHTML = '<div class="vazio">Nenhum produto encontrado.</div>';
     return;
   }
 
   const ofertas = filtrados.filter(p => p.oferta && p.preco_oferta);
-  const destaques = filtrados.filter(p => p.destaque);
+  const destaques = filtrados.filter(p => p.destaque && !(p.oferta && p.preco_oferta));
   const demais = filtrados.filter(p => !p.oferta && !p.destaque);
 
   let html = "";
@@ -409,4 +415,97 @@ async function abrirPerfil() {
 
 function fecharPerfil() {
   document.getElementById("modalPerfil").classList.remove("aberto");
+}
+// ===== Carrossel do banner =====
+function renderizarBanner(listaProdutos) {
+  const track = document.getElementById("bannerTrack");
+  const dots = document.getElementById("bannerDots");
+  if (!track) return;
+
+  // Só produtos marcados como destaque no gestor
+  const destaques = (listaProdutos || []).filter(p => p.destaque);
+
+  if (destaques.length === 0) {
+    // Fallback: banner institucional se o gestor não marcou nenhum destaque
+    track.innerHTML = `
+      <div class="banner-slide">
+        <div class="info">
+          <span class="selo">OFERTAS DA SEMANA</span>
+          <h2>Preços especiais só no MaxBoi</h2>
+          <p style="font-size:.8rem; opacity:.9;">Produtos selecionados com desconto</p>
+        </div>
+      </div>
+    `;
+    dots.innerHTML = "";
+    bannerTotal = 0;
+    clearInterval(bannerTimer);
+    return;
+  }
+
+  bannerTotal = destaques.length;
+  bannerIndex = 0;
+
+  track.innerHTML = destaques.map(p => {
+    const temOferta = p.oferta && p.preco_oferta;
+    const precoFinal = temOferta ? p.preco_oferta : p.preco;
+    const desconto = temOferta ? Math.round((1 - p.preco_oferta / p.preco) * 100) : null;
+
+    const selo = temOferta
+      ? (desconto ? `OFERTA -${desconto}%` : "OFERTA")
+      : "DESTAQUE";
+
+    const imagemHtml = p.imagem_url
+      ? `<img src="${p.imagem_url}" alt="${p.nome}">`
+      : `<span class="emoji">${p.emoji || "📦"}</span>`;
+
+    return `
+      <div class="banner-slide" onclick="adicionarAoCarrinho(${p.id})">
+        <div class="info">
+          <span class="selo">${selo}</span>
+          <h2>${p.nome}</h2>
+          <div class="precos">
+            ${temOferta ? `<span class="preco-antigo">R$ ${Number(p.preco).toFixed(2).replace(".", ",")}</span>` : ""}
+            <span class="preco">R$ ${Number(precoFinal).toFixed(2).replace(".", ",")}</span>
+          </div>
+        </div>
+        <div class="img-box">${imagemHtml}</div>
+      </div>
+    `;
+  }).join("");
+
+  dots.innerHTML = destaques.map((_, i) =>
+    `<span class="${i === 0 ? "ativo" : ""}" onclick="irParaBanner(${i})"></span>`
+  ).join("");
+
+  atualizarBanner();
+
+  clearInterval(bannerTimer);
+  if (bannerTotal > 1) {
+    bannerTimer = setInterval(() => moverBanner(1), 4500);
+  }
+}
+
+function atualizarBanner() {
+  const track = document.getElementById("bannerTrack");
+  const dots = document.getElementById("bannerDots");
+  if (!track) return;
+  track.style.transform = `translateX(-${bannerIndex * 100}%)`;
+  dots.querySelectorAll("span").forEach((dot, i) => {
+    dot.classList.toggle("ativo", i === bannerIndex);
+  });
+}
+
+function moverBanner(direcao) {
+  if (bannerTotal <= 1) return;
+  bannerIndex = (bannerIndex + direcao + bannerTotal) % bannerTotal;
+  atualizarBanner();
+  clearInterval(bannerTimer);
+  bannerTimer = setInterval(() => moverBanner(1), 4500);
+}
+
+function irParaBanner(indice) {
+  bannerIndex = indice;
+  atualizarBanner();
+  clearInterval(bannerTimer);
+  bannerTimer = setInterval(() => moverBanner(1), 4500);
 }

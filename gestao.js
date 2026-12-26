@@ -32,11 +32,18 @@ async function renderizarProdutosAdmin() {
     if (p.oferta) tags.push("🏷️ Oferta");
     if (p.categoria) tags.push(p.categoria);
 
+    const thumb = p.imagem_url
+      ? `<div class="thumb"><img src="${p.imagem_url}" alt="${p.nome}"></div>`
+      : `<div class="thumb">${p.emoji || "📦"}</div>`;
+
     div.innerHTML = `
       <div class="info">
-        <span class="nome">${p.emoji || "📦"} ${p.nome}</span>
-        <span class="preco">R$ ${Number(p.preco).toFixed(2).replace(".", ",")}</span>
-        <span class="tags">${tags.join(" · ")}</span>
+        ${thumb}
+        <div>
+          <div class="nome">${p.nome}</div>
+          <div class="preco">R$ ${Number(p.preco).toFixed(2).replace(".", ",")}</div>
+          <div class="tags">${tags.join(" · ")}</div>
+        </div>
       </div>
       <div class="acoes">
         <button class="btn-editar" onclick="editarProduto(${p.id})">Editar</button>
@@ -226,4 +233,123 @@ function inicializarGestao() {
   renderizarProdutosAdmin();
   carregarSelectProdutos();
   renderizarPromocoes();
+}
+// ===== PEDIDOS FINALIZADOS E RELATÓRIO =====
+
+async function carregarFinalizados() {
+  const lista = document.getElementById("listaFinalizados");
+  lista.innerHTML = '<div class="vazio">Carregando pedidos finalizados...</div>';
+
+  const { data, error } = await supabaseClient
+    .from("pedidos")
+    .select("*")
+    .eq("status", "entregue")
+    .order("criado_em", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    lista.innerHTML = '<div class="vazio">Erro ao carregar pedidos.</div>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    lista.innerHTML = '<div class="vazio">Nenhum pedido finalizado ainda.</div>';
+    return;
+  }
+
+  lista.innerHTML = "";
+  data.forEach(pedido => {
+    const div = document.createElement("div");
+    div.className = "pedido-card";
+
+    const itens = (pedido.itens || []).map(i =>
+      `<li><span>${i.qtd}x ${i.nome}</span><strong>R$ ${(i.preco * i.qtd).toFixed(2).replace(".", ",")}</strong></li>`
+    ).join("");
+
+    const dataFormatada = new Date(pedido.criado_em).toLocaleString("pt-BR");
+
+    div.innerHTML = `
+      <div class="pedido-topo">
+        <div>
+          <span class="pedido-id">Pedido #${pedido.id}</span>
+          <span class="pedido-data">${dataFormatada}</span>
+        </div>
+        <span class="status-badge entregue">Entregue</span>
+      </div>
+      <div class="pedido-cliente">
+        <div><strong>${pedido.cliente_nome}</strong></div>
+        <div>📞 ${pedido.cliente_telefone}</div>
+        <div>📍 ${pedido.cliente_endereco}</div>
+      </div>
+      <ul class="pedido-itens">${itens}</ul>
+      <div class="pedido-rodape">
+        <div class="pedido-total">Total: <strong>R$ ${Number(pedido.total).toFixed(2).replace(".", ",")}</strong></div>
+      </div>
+    `;
+    lista.appendChild(div);
+  });
+}
+
+async function gerarRelatorio() {
+  const box = document.getElementById("resultadoRelatorio");
+  box.innerHTML = "<p>Calculando...</p>";
+
+  const { data, error } = await supabaseClient
+    .from("pedidos")
+    .select("*")
+    .eq("status", "entregue");
+
+  if (error) {
+    box.innerHTML = "<p>Erro ao gerar relatório.</p>";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    box.innerHTML = "<p>Nenhum pedido entregue para gerar relatório.</p>";
+    return;
+  }
+
+  const totalPedidos = data.length;
+  const faturamento = data.reduce((s, p) => s + Number(p.total || 0), 0);
+  const ticketMedio = faturamento / totalPedidos;
+
+  // Produtos mais vendidos
+  const contagem = {};
+  data.forEach(p => {
+    (p.itens || []).forEach(item => {
+      const chave = item.nome;
+      if (!contagem[chave]) {
+        contagem[chave] = { qtd: 0, total: 0 };
+      }
+      contagem[chave].qtd += item.qtd;
+      contagem[chave].total += item.preco * item.qtd;
+    });
+  });
+
+  const topProdutos = Object.entries(contagem)
+    .sort((a, b) => b[1].qtd - a[1].qtd)
+    .slice(0, 10);
+
+  const topHtml = topProdutos.map(([nome, info]) =>
+    `<li><span>${info.qtd}x ${nome}</span><strong>R$ ${info.total.toFixed(2).replace(".", ",")}</strong></li>`
+  ).join("");
+
+  box.innerHTML = `
+    <div class="relatorio-resumo">
+      <div class="relatorio-item">
+        <small>Pedidos entregues</small>
+        <strong>${totalPedidos}</strong>
+      </div>
+      <div class="relatorio-item">
+        <small>Faturamento</small>
+        <strong>R$ ${faturamento.toFixed(2).replace(".", ",")}</strong>
+      </div>
+      <div class="relatorio-item">
+        <small>Ticket médio</small>
+        <strong>R$ ${ticketMedio.toFixed(2).replace(".", ",")}</strong>
+      </div>
+    </div>
+    <h3>Produtos mais vendidos</h3>
+    <ul class="pedido-itens">${topHtml || "<li>Sem dados</li>"}</ul>
+  `;
 }

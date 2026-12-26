@@ -11,7 +11,16 @@
 <body class="home">
 
   <!-- Cabeçalho escuro -->
-  <header class="home-header">
+    <header class="home-header">
+    <div class="home-logo">
+      <img src="imagens/logo-maxboi.png" alt="MaxBoi Supermercados"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="marca-texto" style="display:none;">
+        <span class="nome">MaxBoi</span>
+        <span class="slogan">Supermercados</span>
+      </div>
+    </div>
+
     <div class="endereco-box">
       <span class="pin">📍</span>
       <div class="endereco-texto">
@@ -20,19 +29,21 @@
       </div>
       <span class="seta">▾</span>
     </div>
+
     <div class="busca-box">
       <span>🔍</span>
       <input type="search" id="campoBusca" placeholder="Buscar um produto" oninput="filtrarProdutos()">
     </div>
   </header>
 
-  <!-- Banner promocional -->
-  <section class="banner">
-    <div class="banner-conteudo">
-      <span class="banner-selo">OFERTAS DA SEMANA</span>
-      <h2>Preços especiais<br>só no MaxBoi</h2>
-      <p>Produtos selecionados com desconto</p>
+  <!-- Banner promocional em carrossel -->
+  <section class="banner-carrossel" id="bannerCarrossel">
+    <div class="banner-track" id="bannerTrack">
+      <!-- Slides injetados pelo JS -->
     </div>
+    <button class="banner-nav prev" onclick="moverBanner(-1)">‹</button>
+    <button class="banner-nav next" onclick="moverBanner(1)">›</button>
+    <div class="banner-dots" id="bannerDots"></div>
   </section>
 
   <!-- Categorias -->

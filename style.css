@@ -233,3 +233,34 @@ header {
   display: flex;
   gap: 6px;
 }
+.home-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.home-logo img {
+  height: 44px;
+  width: auto;
+  display: block;
+}
+
+.home-logo .marca-texto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+
+.home-logo .marca-texto .nome {
+  font-family: var(--fonte-titulo);
+  font-size: 1.4rem;
+  color: var(--cor-dourado-claro);
+}
+
+.home-logo .marca-texto .slogan {
+  font-size: .65rem;
+  color: rgba(255,255,255,.75);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}

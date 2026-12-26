@@ -3,81 +3,138 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestão — Supermercado</title>
-    <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="admin.css">
+  <title>Gestão — MaxBoi Supermercados</title>
+  <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="tema.css">
+  <link rel="stylesheet" href="admin.css">
 </head>
-<body>
+<body class="painel">
 
-     <header>
-    <div class="marca">
-      <span class="nome">MaxBoi</span>
-      <span class="slogan">Gestão</span>
+  <header class="painel-header">
+        <div class="marca marca-logo">
+      <img src="imagens/logo-maxboi.png" alt="MaxBoi Supermercados"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="marca-texto" style="display:none;">
+        <span class="nome">MaxBoi</span>
+        <span class="slogan">Pedidos</span> <!-- ou Gestão / Master -->
+      </div>
     </div>
     <nav class="nav-admin">
       <a href="admin.html">Pedidos</a>
       <a href="gestao.html" class="ativo">Gestão</a>
+      <a href="master.html" id="linkMaster">Master</a>
     </nav>
     <button class="btn-sair" onclick="sair()">Sair</button>
   </header>
-<a href="master.html">Master</a>
-  <section class="admin-produtos">
 
-    <h2>Agendar promoção</h2>
-    <form id="formPromocao" class="form-produto">
-      <label>Produto</label>
-      <select id="promocaoProduto" required></select>
+   <div class="painel-abas">
+    <button class="aba ativa" onclick="mostrarAba('produtos')">Produtos</button>
+    <button class="aba" onclick="mostrarAba('promocoes')">Promoções</button>
+    <button class="aba" onclick="mostrarAba('finalizados')">Finalizados</button>
+  </div>
 
-      <label>Preço promocional (R$)</label>
-      <input type="number" id="promocaoPreco" step="0.01" min="0" required>
+  <main class="painel-conteudo">
 
-      <label>Início</label>
-      <input type="datetime-local" id="promocaoInicio" required>
+    <!-- ABA PRODUTOS -->
+    <section id="abaProdutos">
+      <div class="card-form">
+        <h2>Cadastrar / editar produto</h2>
+        <form id="formProduto" class="form-grid">
+          <input type="hidden" id="produtoId">
 
-      <label>Fim</label>
-      <input type="datetime-local" id="promocaoFim" required>
+          <div class="campo">
+            <label>Nome</label>
+            <input type="text" id="produtoNome" required>
+          </div>
 
-      <button type="submit" class="btn-salvar">Agendar</button>
-    </form>
+          <div class="campo">
+            <label>Preço (R$)</label>
+            <input type="number" id="produtoPreco" step="0.01" min="0" required>
+          </div>
 
-    <div id="listaPromocoes"></div>
+          <div class="campo">
+            <label>Emoji</label>
+            <input type="text" id="produtoEmoji" placeholder="🍚" maxlength="4">
+          </div>
 
-    <h2>Cadastro de produtos</h2>
-    <form id="formProduto" class="form-produto">
+          <div class="campo">
+            <label>Categoria</label>
+            <input type="text" id="produtoCategoria" placeholder="Geral">
+          </div>
+
+          <div class="campo campo-largo">
             <label>Imagem (caminho ou URL)</label>
-      <input type="text" id="produtoImagem" placeholder="imagens/arroz.jpg">
-      <input type="hidden" id="produtoId">
-      <label>Nome</label>
-      <input type="text" id="produtoNome" required>
+            <input type="text" id="produtoImagem" placeholder="imagens/arroz.jpg">
+          </div>
 
-      <label>Preço (R$)</label>
-      <input type="number" id="produtoPreco" step="0.01" min="0" required>
+          <div class="campo-check">
+            <label><input type="checkbox" id="produtoDestaque"> Destaque</label>
+            <label><input type="checkbox" id="produtoOferta"> Oferta</label>
+          </div>
 
-      <label>Emoji</label>
-      <input type="text" id="produtoEmoji" placeholder="🍚" maxlength="4">
+          <div class="campo">
+            <label>Preço da oferta (R$)</label>
+            <input type="number" id="produtoPrecoOferta" step="0.01" min="0">
+          </div>
 
-      <label>Categoria</label>
-      <input type="text" id="produtoCategoria" placeholder="Geral">
+          <div class="campo-botoes campo-largo">
+            <button type="submit" class="btn-salvar">Salvar produto</button>
+            <button type="button" class="btn-cancelar" onclick="limparFormProduto()">Limpar</button>
+          </div>
+        </form>
+      </div>
 
-      <label class="checkbox">
-        <input type="checkbox" id="produtoDestaque"> Destaque
-      </label>
+      <h2 class="secao-titulo">Produtos cadastrados</h2>
+      <div id="listaProdutosAdmin" class="lista-cards"></div>
+    </section>
 
-      <label class="checkbox">
-        <input type="checkbox" id="produtoOferta"> Oferta
-      </label>
+    <!-- ABA PROMOÇÕES -->
+    <section id="abaPromocoes" style="display:none">
+      <div class="card-form">
+        <h2>Agendar promoção</h2>
+        <form id="formPromocao" class="form-grid">
+          <div class="campo campo-largo">
+            <label>Produto</label>
+            <select id="promocaoProduto" required></select>
+          </div>
 
-      <label>Preço da oferta (R$)</label>
-      <input type="number" id="produtoPrecoOferta" step="0.01" min="0">
+          <div class="campo">
+            <label>Preço promocional (R$)</label>
+            <input type="number" id="promocaoPreco" step="0.01" min="0" required>
+          </div>
 
-      <button type="submit" class="btn-salvar">Salvar produto</button>
-      <button type="button" class="btn-cancelar" onclick="limparFormProduto()">Limpar</button>
-    </form>
+          <div class="campo">
+            <label>Início</label>
+            <input type="datetime-local" id="promocaoInicio" required>
+          </div>
 
-    <div id="listaProdutosAdmin"></div>
+          <div class="campo">
+            <label>Fim</label>
+            <input type="datetime-local" id="promocaoFim" required>
+          </div>
 
-  </section>
+          <div class="campo-botoes campo-largo">
+            <button type="submit" class="btn-salvar">Agendar</button>
+          </div>
+        </form>
+      </div>
+
+      <h2 class="secao-titulo">Promoções agendadas</h2>
+      <div id="listaPromocoes" class="lista-cards"></div>
+    </section>
+
+        <!-- ABA FINALIZADOS -->
+    <section id="abaFinalizados" style="display:none">
+      <h2 class="secao-titulo">Pedidos finalizados</h2>
+      <div id="listaFinalizados" class="lista-cards"></div>
+
+      <div class="relatorio-box">
+        <button class="btn-salvar" onclick="gerarRelatorio()">📊 Gerar relatório de vendas</button>
+        <div id="resultadoRelatorio" class="relatorio-resultado"></div>
+      </div>
+    </section>
+
+  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
@@ -86,12 +143,25 @@
     (async () => {
       const sessao = await protegerPagina("gestor");
       if (!sessao) return;
-      inicializarGestao();
       if (sessao.papel !== "master") {
-  const linkMaster = document.querySelector('.nav-admin a[href="master.html"]');
-  if (linkMaster) linkMaster.style.display = "none";
-}
+        document.getElementById("linkMaster").style.display = "none";
+      }
+      inicializarGestao();
     })();
+
+        function mostrarAba(nome) {
+      document.getElementById("abaProdutos").style.display = nome === "produtos" ? "block" : "none";
+      document.getElementById("abaPromocoes").style.display = nome === "promocoes" ? "block" : "none";
+      document.getElementById("abaFinalizados").style.display = nome === "finalizados" ? "block" : "none";
+
+      const abas = document.querySelectorAll(".aba");
+      abas.forEach(btn => btn.classList.remove("ativa"));
+      if (nome === "produtos") abas[0].classList.add("ativa");
+      if (nome === "promocoes") abas[1].classList.add("ativa");
+      if (nome === "finalizados") abas[2].classList.add("ativa");
+
+      if (nome === "finalizados") carregarFinalizados();
+    }
   </script>
   <script src="gestao.js"></script>
 </body>
