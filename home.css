@@ -626,3 +626,70 @@ body.home {
   font-weight: 700;
   cursor: pointer;
 }
+/* ===== Responsividade para tablet e desktop ===== */
+
+@media (min-width: 768px) {
+  body.home {
+    padding-bottom: 120px;
+  }
+
+  .home-header {
+    padding: 14px 24px;
+  }
+
+  .home-logo img {
+    height: 52px;
+  }
+
+  .banner-carrossel {
+    max-width: 1100px;
+    margin: 16px auto;
+    height: 260px;
+  }
+
+  .categorias {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 10px 24px 16px;
+  }
+
+  .linha-produtos {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 20px;
+    gap: 16px;
+  }
+
+  .secao-cabecalho {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 10px 24px;
+  }
+
+  .barra-carrinho-flutuante {
+    max-width: 1100px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    bottom: 20px;
+  }
+
+  .menu-inferior {
+    max-width: 1100px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    border-radius: 12px 12px 0 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .linha-produtos {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .banner-carrossel {
+    height: 300px;
+  }
+}
