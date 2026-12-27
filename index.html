@@ -11,7 +11,7 @@
 <body class="home">
 
   <!-- Cabeçalho escuro -->
-    <header class="home-header">
+  <header class="home-header">
     <div class="home-logo">
       <img src="imagens/logo-maxboi.png" alt="MaxBoi Supermercados"
            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -36,26 +36,27 @@
     </div>
   </header>
 
-  <!-- Banner promocional em carrossel -->
-  <section class="banner-carrossel" id="bannerCarrossel">
-    <div class="banner-track" id="bannerTrack">
-      <!-- Slides injetados pelo JS -->
+  <!-- Overlay de loja pausada (fora do header, cobre a tela toda) -->
+  <div id="overlayLojaPausada" class="overlay-pausada" style="display:none">
+    <div class="overlay-box">
+      <h2>Loja temporariamente indisponível</h2>
+      <p>Estamos em manutenção ou pausa. Volte em breve.</p>
+      <button onclick="sair()">Sair</button>
     </div>
+  </div>
+
+  <!-- Banner promocional em carrossel (único) -->
+  <section class="banner-carrossel" id="bannerCarrossel">
+    <div class="banner-track" id="bannerTrack"></div>
     <button class="banner-nav prev" onclick="moverBanner(-1)">‹</button>
     <button class="banner-nav next" onclick="moverBanner(1)">›</button>
     <div class="banner-dots" id="bannerDots"></div>
   </section>
 
-  <!-- Categorias -->
+  <!-- Categorias (única) -->
   <section class="categorias" id="listaCategorias"></section>
 
   <!-- Conteúdo dinâmico -->
-     <section class="banner">
-    ...
-  </section>
-
-  <section class="categorias" id="listaCategorias"></section>
-
   <main id="conteudoHome"></main>
 
   <!-- Barra flutuante do carrinho -->
@@ -93,16 +94,8 @@
     </button>
   </nav>
 
-  <!-- Modal do carrinho -->
+  <!-- Modal do carrinho (único, com botão Limpar) -->
   <div class="modal-fundo" id="modalFundo">
-    <div class="modal">
-      <h2>Seu carrinho</h2>
-      <div id="itensCarrinho"></div>
-      <button class="finalizar" onclick="finalizarPedido()">Finalizar pedido</button>
-      <button class="fechar" onclick="fecharCarrinho()">Continuar comprando</button>
-    </div>
-  </div>
-    <div class="modal-fundo" id="modalFundo">
     <div class="modal">
       <div class="modal-cabecalho">
         <h2>Seu carrinho</h2>
@@ -149,9 +142,10 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
   <script src="auth.js"></script>
+  <script src="app.js"></script>
   <script>
     (async () => {
       const sessao = await protegerPagina();
@@ -159,6 +153,5 @@
       iniciarHome();
     })();
   </script>
-  <script src="app.js"></script>
 </body>
 </html>

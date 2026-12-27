@@ -471,3 +471,14 @@ body.painel {
 }
 
 .btn-maps:hover { background: #3367d6; }
+#statusImportacao {
+  font-weight: 600;
+}
+
+#arquivoCsv {
+  padding: 8px;
+  border: 1px dashed var(--cor-dourado);
+  border-radius: 8px;
+  background: #fffdf8;
+  width: 100%;
+}

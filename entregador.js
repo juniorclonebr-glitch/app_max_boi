@@ -1,3 +1,6 @@
+if (window.self !== window.top) {
+  document.querySelector(".painel-header")?.style.setProperty("display", "none");
+}
 async function carregarEntregas() {
   const lista = document.getElementById("listaEntregas");
   lista.innerHTML = '<div class="vazio">Carregando entregas...</div>';
@@ -84,7 +87,12 @@ function marcarEntregue(id) { atualizarStatus(id, "entregue"); }
 
 // ===== Inicialização =====
 (async () => {
-  const sessao = await protegerPagina("entregador");
+  const sessao = await protegerPagina();
   if (!sessao) return;
+  if (!["entregador", "master"].includes(sessao.papel)) {
+    alert("Acesso restrito a entregadores.");
+    window.location.href = "login.html";
+    return;
+  }
   carregarEntregas();
 })();

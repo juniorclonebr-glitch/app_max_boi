@@ -1,5 +1,86 @@
+// ===== Troca de abas dentro do Master =====
+function mostrarPainelMaster(nome, btn) {
+  const paineis = {
+    visao: "painelVisao",
+    pedidos: "painelPedidos",
+    gestao: "painelGestao",
+    entregas: "painelEntregas",
+    perfis: "painelPerfis",
+  };
+
+  Object.values(paineis).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  });
+
+  const alvo = document.getElementById(paineis[nome]);
+  if (alvo) alvo.style.display = "block";
+
+  document.querySelectorAll(".master-abas .aba").forEach(b => b.classList.remove("ativa"));
+  if (btn) btn.classList.add("ativa");
+}
+
+// ===== Controle de status da loja =====
+let lojaAtiva = true;
+
+async function carregarStatusLoja() {
+  const { data, error } = await supabaseClient
+    .from("configuracoes")
+    .select("valor")
+    .eq("chave", "loja_ativa")
+    .single();
+
+  if (error || !data) {
+    lojaAtiva = true;
+  } else {
+    lojaAtiva = data.valor === "true";
+  }
+  atualizarUIStatus();
+}
+
+function atualizarUIStatus() {
+  const dot = document.getElementById("statusDot");
+  const texto = document.getElementById("statusTexto");
+  const btn = document.getElementById("btnToggleLoja");
+  if (!dot) return;
+
+  if (lojaAtiva) {
+    dot.classList.remove("pausada");
+    texto.textContent = "Loja ativa";
+    btn.textContent = "Pausar loja";
+    btn.className = "btn-pausar";
+  } else {
+    dot.classList.add("pausada");
+    texto.textContent = "Loja pausada";
+    btn.textContent = "Ativar loja";
+    btn.className = "btn-ativar";
+  }
+}
+
+async function alternarLoja() {
+  const novoValor = !lojaAtiva ? "true" : "false";
+  const acao = lojaAtiva ? "pausar" : "ativar";
+  if (!confirm(`Tem certeza que quer ${acao} a loja para todos os clientes?`)) return;
+
+  const { error } = await supabaseClient
+    .from("configuracoes")
+    .update({ valor: novoValor, atualizado_em: new Date().toISOString() })
+    .eq("chave", "loja_ativa");
+
+  if (error) {
+    alert("Erro ao atualizar status da loja: " + error.message);
+    return;
+  }
+
+  lojaAtiva = novoValor === "true";
+  atualizarUIStatus();
+}
+
+// ===== Perfis =====
 async function carregarPerfis() {
   const lista = document.getElementById("listaPerfis");
+  lista.innerHTML = '<div class="vazio">Carregando usuários...</div>';
+
   const { data, error } = await supabaseClient
     .from("perfis")
     .select("*")
@@ -19,10 +100,13 @@ async function carregarPerfis() {
   data.forEach(perfil => {
     const div = document.createElement("div");
     div.className = "item-produto-admin";
+
     div.innerHTML = `
       <div class="info">
-        <span class="nome">${perfil.nome || "Sem nome"} — ${perfil.papel}</span>
-        <span class="tags">${perfil.user_id}</span>
+        <div>
+          <div class="nome">${perfil.nome || "Sem nome"} <span class="tags">(${perfil.papel})</span></div>
+          <div class="tags" style="font-size:.72rem; color:#6e625c; word-break:break-all;">${perfil.user_id}</div>
+        </div>
       </div>
       <div class="acoes">
         <button class="btn-editar" onclick="alterarPapel('${perfil.user_id}', '${perfil.papel}')">Alterar papel</button>
@@ -55,7 +139,9 @@ document.getElementById("formPerfil").addEventListener("submit", async function 
 async function alterarPapel(userId, papelAtual) {
   const novo = prompt("Novo papel (cliente, funcionario, gestor, entregador, master):", papelAtual);
   if (!novo) return;
-  if (!["cliente", "funcionario", "gestor", "entregador", "master"].includes(novo)) {
+
+  const papeisValidos = ["cliente", "funcionario", "gestor", "entregador", "master"];
+  if (!papeisValidos.includes(novo)) {
     alert("Papel inválido.");
     return;
   }
@@ -91,5 +177,6 @@ async function removerPerfil(userId) {
 (async () => {
   const sessao = await protegerPagina("master");
   if (!sessao) return;
+  await carregarStatusLoja();
   carregarPerfis();
 })();

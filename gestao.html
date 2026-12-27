@@ -10,20 +10,16 @@
 </head>
 <body class="painel">
 
-  <header class="painel-header">
-        <div class="marca marca-logo">
+   <header class="painel-header">
+    <div class="marca marca-logo">
       <img src="imagens/logo-maxboi.png" alt="MaxBoi Supermercados"
            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
       <div class="marca-texto" style="display:none;">
         <span class="nome">MaxBoi</span>
-        <span class="slogan">Pedidos</span> <!-- ou Gestão / Master -->
+        <span class="slogan">Gestão</span>
       </div>
     </div>
-    <nav class="nav-admin">
-      <a href="admin.html">Pedidos</a>
-      <a href="gestao.html" class="ativo">Gestão</a>
-      <a href="master.html" id="linkMaster">Master</a>
-    </nav>
+    <span class="painel-titulo">⚙️ Gestão</span>
     <button class="btn-sair" onclick="sair()">Sair</button>
   </header>
 
@@ -37,6 +33,23 @@
 
     <!-- ABA PRODUTOS -->
     <section id="abaProdutos">
+            <div class="card-form">
+        <h2>Importar produtos em bloco (CSV)</h2>
+        <p style="font-size:.82rem; color:var(--cor-texto-suave); margin-bottom:10px;">
+          Envie uma planilha CSV com as colunas: <strong>nome, preco, emoji, categoria, destaque, oferta, preco_oferta, imagem_url, codigo</strong>.
+        </p>
+        <div class="form-grid">
+          <div class="campo campo-largo">
+            <label>Arquivo CSV</label>
+            <input type="file" id="arquivoCsv" accept=".csv,text/csv">
+          </div>
+          <div class="campo-botoes campo-largo">
+            <button type="button" class="btn-salvar" onclick="importarCsv()">Importar produtos</button>
+            <button type="button" class="btn-cancelar" onclick="baixarModeloCsv()">Baixar modelo</button>
+          </div>
+        </div>
+        <p id="statusImportacao" style="font-size:.85rem; margin-top:10px; color:var(--cor-primaria);"></p>
+      </div>
       <div class="card-form">
         <h2>Cadastrar / editar produto</h2>
         <form id="formProduto" class="form-grid">
@@ -139,17 +152,22 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
   <script src="auth.js"></script>
-  <script>
+        <script>
+          if (window.self !== window.top) {
+  document.querySelector(".painel-header")?.style.setProperty("display", "none");
+}
     (async () => {
-      const sessao = await protegerPagina("gestor");
+      const sessao = await protegerPagina();
       if (!sessao) return;
-      if (sessao.papel !== "master") {
-        document.getElementById("linkMaster").style.display = "none";
+      if (!["gestor", "master"].includes(sessao.papel)) {
+        alert("Acesso restrito à gestão.");
+        window.location.href = "login.html";
+        return;
       }
       inicializarGestao();
     })();
 
-        function mostrarAba(nome) {
+    function mostrarAba(nome) {
       document.getElementById("abaProdutos").style.display = nome === "produtos" ? "block" : "none";
       document.getElementById("abaPromocoes").style.display = nome === "promocoes" ? "block" : "none";
       document.getElementById("abaFinalizados").style.display = nome === "finalizados" ? "block" : "none";

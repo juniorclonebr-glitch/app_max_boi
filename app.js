@@ -4,18 +4,38 @@ let categoriaAtiva = "Todos";
 let bannerIndex = 0;
 let bannerTotal = 0;
 let bannerTimer = null;
+let produtosVisiveis = 12;
 
 // ===== Inicialização =====
 async function iniciarHome() {
+  const ativa = await verificarLojaAtiva();
+  if (!ativa) {
+    const overlay = document.getElementById("overlayLojaPausada");
+    if (overlay) overlay.style.display = "flex";
+    document.body.classList.add("loja-pausada");
+    return;
+  }
   await carregarEnderecoCliente();
   await carregarProdutos();
   atualizarBarraCarrinho();
+}
+
+async function verificarLojaAtiva() {
+  const { data, error } = await supabaseClient
+    .from("configuracoes")
+    .select("valor")
+    .eq("chave", "loja_ativa")
+    .single();
+
+  if (error || !data) return true;
+  return data.valor === "true";
 }
 
 // ===== Endereço no topo =====
 async function carregarEnderecoCliente() {
   const cliente = obterCliente();
   const el = document.getElementById("enderecoCliente");
+  if (!el) return;
   if (cliente && cliente.endereco) {
     el.textContent = cliente.endereco;
   } else {
@@ -60,16 +80,20 @@ async function carregarProdutos() {
 // ===== Categorias =====
 function renderizarCategorias() {
   const container = document.getElementById("listaCategorias");
+  if (!container) return;
+
   const categorias = ["Todos", ...new Set(produtos.map(p => p.categoria || "Geral"))];
 
   const icones = {
     Todos: "🛒",
-    Frutas: "🍎",
-    Bebidas: "🥤",
-    Carnes: "🥩",
-    Limpeza: "🧼",
-    Bebês: "🍼",
+    Açougue: "🥩",
+    Padaria: "🥖",
     Alimentos: "🥫",
+    Hortifruti: "🥬",
+    Limpeza: "🧼",
+    Bebidas: "🥤",
+    Laticínios: "🧀",
+    Bazar: "🍽️",
     Geral: "📦",
   };
 
@@ -83,6 +107,7 @@ function renderizarCategorias() {
     `;
     btn.onclick = () => {
       categoriaAtiva = cat;
+      produtosVisiveis = 12;
       renderizarCategorias();
       renderizarHome();
     };
@@ -101,7 +126,6 @@ function renderizarHome() {
     return matchCategoria && matchBusca;
   });
 
-  // Atualiza o banner com os destaques do banco
   renderizarBanner(produtos);
 
   if (filtrados.length === 0) {
@@ -141,18 +165,32 @@ function renderizarHome() {
     `;
   }
 
+  const demaisVisiveis = demais.slice(0, produtosVisiveis);
+
   html += `
     <section class="secao">
       <div class="secao-cabecalho">
         <h3>Todos os produtos</h3>
       </div>
       <div class="linha-produtos">
-        ${demais.map(p => cardProdutoHTML(p)).join("")}
+        ${demaisVisiveis.map(p => cardProdutoHTML(p)).join("")}
       </div>
+      ${demais.length > produtosVisiveis ? `
+        <div class="ver-mais-container">
+          <button class="btn-ver-mais" onclick="mostrarMaisProdutos()">
+            Ver mais
+          </button>
+        </div>
+      ` : ""}
     </section>
   `;
 
   main.innerHTML = html;
+}
+
+function mostrarMaisProdutos() {
+  produtosVisiveis += 12;
+  renderizarHome();
 }
 
 function cardProdutoHTML(p) {
@@ -180,12 +218,15 @@ function cardProdutoHTML(p) {
 }
 
 function filtrarProdutos() {
+  produtosVisiveis = 12;
   renderizarHome();
 }
 
 function irParaHome() {
-  document.getElementById("campoBusca").value = "";
+  const campo = document.getElementById("campoBusca");
+  if (campo) campo.value = "";
   categoriaAtiva = "Todos";
+  produtosVisiveis = 12;
   renderizarCategorias();
   renderizarHome();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -194,6 +235,8 @@ function irParaHome() {
 // ===== Carrinho =====
 function adicionarAoCarrinho(id) {
   const produto = produtos.find(p => p.id === id);
+  if (!produto) return;
+
   const precoFinal = produto.oferta && produto.preco_oferta ? produto.preco_oferta : produto.preco;
   const existente = carrinho.find(i => i.id === id);
   if (existente) {
@@ -211,10 +254,10 @@ function calcularTotal() {
 function atualizarBarraCarrinho() {
   const total = calcularTotal();
   const qtd = carrinho.reduce((s, i) => s + i.qtd, 0);
-  document.getElementById("totalBarra").textContent =
-    "R$ " + total.toFixed(2).replace(".", ",");
-  document.getElementById("qtdItens").textContent =
-    qtd === 1 ? "1 item" : `${qtd} itens`;
+  const totalEl = document.getElementById("totalBarra");
+  const qtdEl = document.getElementById("qtdItens");
+  if (totalEl) totalEl.textContent = "R$ " + total.toFixed(2).replace(".", ",");
+  if (qtdEl) qtdEl.textContent = qtd === 1 ? "1 item" : `${qtd} itens`;
 }
 
 // ===== Modal do carrinho =====
@@ -416,27 +459,96 @@ async function abrirPerfil() {
 function fecharPerfil() {
   document.getElementById("modalPerfil").classList.remove("aberto");
 }
+
+
 // ===== Carrossel do banner =====
 function renderizarBanner(listaProdutos) {
   const track = document.getElementById("bannerTrack");
   const dots = document.getElementById("bannerDots");
   if (!track) return;
 
-  // Só produtos marcados como destaque no gestor
-  const destaques = (listaProdutos || []).filter(p => p.destaque);
+  const nomes = ["banner-1", "banner-2", "banner-3", "banner-4", "banner-5"];
+
+  carregarBannersPng(nomes).then(imagens => {
+    if (imagens.length > 0) {
+      montarBannerImagens(imagens, track, dots);
+    } else {
+      montarBannerProdutos(listaProdutos, track, dots);
+    }
+  });
+}
+
+async function carregarBannersPng(nomes) {
+  const encontrados = [];
+
+  for (const nome of nomes) {
+    const caminho = `banners/${nome}.png`;
+    const ok = await imagemExiste(caminho);
+    if (ok) {
+      encontrados.push(caminho);
+    } else if (encontrados.length === 0) {
+      // Se o banner-1 não existe, para de procurar
+      break;
+    }
+  }
+  return encontrados;
+}
+
+function imagemExiste(src) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = src + "?v=" + Date.now();
+  });
+}
+
+function montarBannerImagens(imagens, track, dots) {
+  bannerTotal = imagens.length;
+  bannerIndex = 0;
+
+  track.innerHTML = imagens.map(src => `
+    <div class="banner-slide banner-imagem">
+      <img src="${src}" alt="Oferta MaxBoi">
+    </div>
+  `).join("");
+
+  if (dots) {
+    dots.innerHTML = imagens.map((_, i) =>
+      `<span class="${i === 0 ? "ativo" : ""}" onclick="irParaBanner(${i})"></span>`
+    ).join("");
+  }
+
+  atualizarBanner();
+
+  clearInterval(bannerTimer);
+  if (bannerTotal > 1) {
+    bannerTimer = setInterval(() => moverBanner(1), 4500);
+  }
+}
+
+function montarBannerProdutos(listaProdutos, track, dots) {
+  let destaques = (listaProdutos || []).filter(p => p.destaque);
 
   if (destaques.length === 0) {
-    // Fallback: banner institucional se o gestor não marcou nenhum destaque
+    destaques = (listaProdutos || []).filter(p => p.oferta && p.preco_oferta).slice(0, 5);
+  }
+
+  if (destaques.length === 0) {
+    destaques = (listaProdutos || []).slice(0, 5);
+  }
+
+  if (destaques.length === 0) {
     track.innerHTML = `
       <div class="banner-slide">
         <div class="info">
-          <span class="selo">OFERTAS DA SEMANA</span>
+          <span class="selo">MAXBOI</span>
           <h2>Preços especiais só no MaxBoi</h2>
           <p style="font-size:.8rem; opacity:.9;">Produtos selecionados com desconto</p>
         </div>
       </div>
     `;
-    dots.innerHTML = "";
+    if (dots) dots.innerHTML = "";
     bannerTotal = 0;
     clearInterval(bannerTimer);
     return;
@@ -473,9 +585,11 @@ function renderizarBanner(listaProdutos) {
     `;
   }).join("");
 
-  dots.innerHTML = destaques.map((_, i) =>
-    `<span class="${i === 0 ? "ativo" : ""}" onclick="irParaBanner(${i})"></span>`
-  ).join("");
+  if (dots) {
+    dots.innerHTML = destaques.map((_, i) =>
+      `<span class="${i === 0 ? "ativo" : ""}" onclick="irParaBanner(${i})"></span>`
+    ).join("");
+  }
 
   atualizarBanner();
 
@@ -490,9 +604,11 @@ function atualizarBanner() {
   const dots = document.getElementById("bannerDots");
   if (!track) return;
   track.style.transform = `translateX(-${bannerIndex * 100}%)`;
-  dots.querySelectorAll("span").forEach((dot, i) => {
-    dot.classList.toggle("ativo", i === bannerIndex);
-  });
+  if (dots) {
+    dots.querySelectorAll("span").forEach((dot, i) => {
+      dot.classList.toggle("ativo", i === bannerIndex);
+    });
+  }
 }
 
 function moverBanner(direcao) {

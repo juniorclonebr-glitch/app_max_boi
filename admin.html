@@ -10,20 +10,16 @@
 </head>
 <body class="painel">
 
-  <header class="painel-header">
-        <div class="marca marca-logo">
+    <header class="painel-header">
+    <div class="marca marca-logo">
       <img src="imagens/logo-maxboi.png" alt="MaxBoi Supermercados"
            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
       <div class="marca-texto" style="display:none;">
         <span class="nome">MaxBoi</span>
-        <span class="slogan">Pedidos</span> <!-- ou Gestão / Master -->
+        <span class="slogan">Pedidos</span>
       </div>
-    </div>>
-    <nav class="nav-admin">
-      <a href="admin.html" class="ativo">Pedidos</a>
-      <a href="gestao.html" id="linkGestao">Gestão</a>
-      <a href="master.html" id="linkMaster">Master</a>
-    </nav>
+    </div>
+    <span class="painel-titulo">📋 Pedidos</span>
     <button class="btn-sair" onclick="sair()">Sair</button>
   </header>
 
@@ -40,7 +36,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
   <script src="auth.js"></script>
-  <script>
+   <script>
+    if (window.self !== window.top) {
+  document.querySelector(".painel-header")?.style.setProperty("display", "none");
+}
     (async () => {
       const sessao = await protegerPagina();
       if (!sessao) return;
@@ -48,12 +47,6 @@
         alert("Acesso restrito a funcionários.");
         window.location.href = "login.html";
         return;
-      }
-      if (sessao.papel !== "gestor" && sessao.papel !== "master") {
-        document.getElementById("linkGestao").style.display = "none";
-      }
-      if (sessao.papel !== "master") {
-        document.getElementById("linkMaster").style.display = "none";
       }
       iniciarPedidos();
     })();

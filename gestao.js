@@ -353,3 +353,165 @@ async function gerarRelatorio() {
     <ul class="pedido-itens">${topHtml || "<li>Sem dados</li>"}</ul>
   `;
 }
+// ===== IMPORTAÇÃO EM BLOCO (CSV) =====
+
+function baixarModeloCsv() {
+  const cabecalho = "nome,preco,emoji,categoria,destaque,oferta,preco_oferta,imagem_url,codigo\n";
+  const exemplo = "Arroz 5kg,24.90,🍚,Alimentos,true,false,,imagens/arroz.jpg,7891234567890\n";
+  const blob = new Blob([cabecalho + exemplo], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "modelo_produtos_maxboi.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function parseCsv(texto) {
+  // Remove BOM, se existir
+  if (texto.charCodeAt(0) === 0xFEFF) texto = texto.slice(1);
+
+  const linhas = [];
+  let campo = "";
+  let linhaAtual = [];
+  let dentroAspas = false;
+
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    const proximo = texto[i + 1];
+
+    if (dentroAspas) {
+      if (c === '"' && proximo === '"') {
+        campo += '"';
+        i++;
+      } else if (c === '"') {
+        dentroAspas = false;
+      } else {
+        campo += c;
+      }
+    } else {
+      if (c === '"') {
+        dentroAspas = true;
+      } else if (c === "," || c === ";") {
+        linhaAtual.push(campo);
+        campo = "";
+      } else if (c === "\n") {
+        linhaAtual.push(campo);
+        linhas.push(linhaAtual);
+        linhaAtual = [];
+        campo = "";
+      } else if (c === "\r") {
+        // ignora \r; o \n cuida da quebra
+      } else {
+        campo += c;
+      }
+    }
+  }
+
+  // Última linha (se não terminou com \n)
+  if (campo !== "" || linhaAtual.length > 0) {
+    linhaAtual.push(campo);
+    linhas.push(linhaAtual);
+  }
+
+  // Remove linhas vazias
+  const linhasValidas = linhas.filter(l => l.some(v => String(v).trim() !== ""));
+  if (linhasValidas.length < 2) return [];
+
+  const cabecalho = linhasValidas[0].map(c => c.trim().toLowerCase());
+
+  const resultado = [];
+  for (let i = 1; i < linhasValidas.length; i++) {
+    const valores = linhasValidas[i];
+    const obj = {};
+    cabecalho.forEach((col, idx) => {
+      obj[col] = (valores[idx] || "").trim();
+    });
+    resultado.push(obj);
+  }
+  return resultado;
+}
+
+function paraBooleano(valor) {
+  if (typeof valor === "boolean") return valor;
+  const v = String(valor || "").toLowerCase().trim();
+  return ["true", "1", "sim", "s", "yes", "y"].includes(v);
+}
+
+async function importarCsv() {
+  const input = document.getElementById("arquivoCsv");
+  const status = document.getElementById("statusImportacao");
+  status.textContent = "";
+
+  if (!input.files || input.files.length === 0) {
+    alert("Selecione um arquivo CSV primeiro.");
+    return;
+  }
+
+  const arquivo = input.files[0];
+  const texto = await arquivo.text();
+  const linhas = parseCsv(texto);
+
+  if (linhas.length === 0) {
+    status.textContent = "Nenhuma linha de produto encontrada no CSV.";
+    return;
+  }
+
+  const produtosParaInserir = [];
+  let ignorados = 0;
+
+  for (const linha of linhas) {
+    const nome = (linha.nome || "").trim();
+    const preco = parseFloat(String(linha.preco || "").replace(",", "."));
+
+    if (!nome || isNaN(preco)) {
+      ignorados++;
+      continue;
+    }
+
+    const precoOfertaRaw = String(linha.preco_oferta || "").replace(",", ".");
+    const precoOferta = precoOfertaRaw ? parseFloat(precoOfertaRaw) : null;
+
+    produtosParaInserir.push({
+      nome,
+      preco,
+      emoji: linha.emoji || "📦",
+      categoria: linha.categoria || "Geral",
+      destaque: paraBooleano(linha.destaque),
+      oferta: paraBooleano(linha.oferta),
+      preco_oferta: isNaN(precoOferta) ? null : precoOferta,
+      imagem_url: linha.imagem_url || null,
+      codigo: linha.codigo || null,
+      descricao: linha.descricao || "",
+    });
+  }
+
+  if (produtosParaInserir.length === 0) {
+    status.textContent = "Nenhum produto válido para importar (verifique nome e preço).";
+    return;
+  }
+
+  status.textContent = `Importando ${produtosParaInserir.length} produtos...`;
+
+  let inseridos = 0;
+  for (let i = 0; i < produtosParaInserir.length; i += 100) {
+    const lote = produtosParaInserir.slice(i, i + 100);
+
+    const { error } = await supabaseClient
+      .from("produtos")
+      .upsert(lote, { onConflict: "codigo" });
+
+    if (error) {
+      status.textContent = `Erro no lote ${i + 1}: ${error.message}`;
+      return;
+    }
+    inseridos += lote.length;
+  }
+
+  status.textContent = `✅ ${inseridos} produtos importados/atualizados com sucesso!` +
+    (ignorados ? ` (${ignorados} linhas ignoradas por falta de nome/preço)` : "");
+
+  input.value = "";
+  renderizarProdutosAdmin();
+  carregarSelectProdutos();
+}

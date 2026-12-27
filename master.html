@@ -3,52 +3,101 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Master — Supermercado</title>
-   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="admin.css">
+  <title>Master — MaxBoi Supermercados</title>
+  <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="tema.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="master.css">
 </head>
-<body>
+<body class="painel">
 
-    <header>
-    <div class="marca">
-      <span class="nome">MaxBoi</span>
-      <span class="slogan">Master</span>
+  <header class="painel-header">
+    <div class="marca marca-logo">
+      <img src="imagens/logo-maxboi.png" alt="MaxBoi Supermercados"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="marca-texto" style="display:none;">
+        <span class="nome">MaxBoi</span>
+        <span class="slogan">Master</span>
+      </div>
     </div>
-    <nav class="nav-admin">
-      <a href="admin.html">Pedidos</a>
-      <a href="gestao.html">Gestão</a>
-      <a href="master.html" class="ativo">Master</a>
-    </nav>
+    <span class="painel-titulo">🔑 Master</span>
     <button class="btn-sair" onclick="sair()">Sair</button>
   </header>
 
-  <section class="admin-produtos">
+  <!-- Abas do Master -->
+  <div class="painel-abas master-abas">
+    <button class="aba ativa" onclick="mostrarPainelMaster('visao', this)">Status</button>
+    <button class="aba" onclick="mostrarPainelMaster('pedidos', this)">Pedidos</button>
+    <button class="aba" onclick="mostrarPainelMaster('gestao', this)">Gestão</button>
+    <button class="aba" onclick="mostrarPainelMaster('entregas', this)">Entregas</button>
+    <button class="aba" onclick="mostrarPainelMaster('perfis', this)">Perfis</button>
+  </div>
 
-    <h2>Adicionar perfil a um usuário existente</h2>
-    <form id="formPerfil" class="form-produto">
-      <label>UUID do usuário (Authentication → Users)</label>
-      <input type="text" id="perfilUserId" required>
+  <main class="painel-conteudo">
 
-      <label>Nome</label>
-      <input type="text" id="perfilNome" required>
+    <!-- Aba Status / Visão geral -->
+    <section id="painelVisao">
+      <div class="master-status">
+        <div class="status-info">
+          <span class="status-dot" id="statusDot"></span>
+          <strong id="statusTexto">Loja ativa</strong>
+        </div>
+        <button id="btnToggleLoja" class="btn-pausar" onclick="alternarLoja()">Pausar loja</button>
+      </div>
+    </section>
 
-      <label>Papel</label>
-      <select id="perfilPapel" required>
-        <option value="cliente">cliente</option>
-        <option value="funcionario">funcionario</option>
-        <option value="gestor">gestor</option>
-        <option value="entregador">entregador</option>
-        <option value="master">master</option>
-      </select>
+    <!-- Aba Pedidos (iframe) -->
+    <section id="painelPedidos" style="display:none">
+      <iframe src="admin.html" class="master-frame" title="Pedidos"></iframe>
+    </section>
 
-      <button type="submit" class="btn-salvar">Salvar perfil</button>
-    </form>
+    <!-- Aba Gestão (iframe) -->
+    <section id="painelGestao" style="display:none">
+      <iframe src="gestao.html" class="master-frame" title="Gestão"></iframe>
+    </section>
 
-    <h2>Usuários cadastrados</h2>
-    <div id="listaPerfis"></div>
+    <!-- Aba Entregas (iframe) -->
+    <section id="painelEntregas" style="display:none">
+      <iframe src="entregador.html" class="master-frame" title="Entregas"></iframe>
+    </section>
 
-  </section>
+    <!-- Aba Perfis -->
+    <section id="painelPerfis" style="display:none">
+      <div class="card-form">
+        <h2>Adicionar perfil a um usuário existente</h2>
+        <form id="formPerfil" class="form-grid">
+          <div class="campo campo-largo">
+            <label>UUID do usuário (Authentication → Users)</label>
+            <input type="text" id="perfilUserId" placeholder="cole o UUID aqui" required>
+          </div>
+
+          <div class="campo">
+            <label>Nome</label>
+            <input type="text" id="perfilNome" required>
+          </div>
+
+          <div class="campo">
+            <label>Papel</label>
+            <select id="perfilPapel" required>
+              <option value="cliente">cliente</option>
+              <option value="funcionario">funcionario</option>
+              <option value="gestor">gestor</option>
+              <option value="entregador">entregador</option>
+              <option value="master">master</option>
+            </select>
+          </div>
+
+          <div class="campo-botoes campo-largo">
+            <button type="submit" class="btn-salvar">Salvar perfil</button>
+          </div>
+        </form>
+      </div>
+
+      <h2 class="secao-titulo">Usuários cadastrados</h2>
+      <div id="listaPerfis" class="lista-cards"></div>
+    </section>
+
+  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
