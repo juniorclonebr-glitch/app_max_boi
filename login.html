@@ -2,55 +2,95 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <title>Entrar — MaxBoi Supermercados</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="tema.css">
-  <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="login.css?v=30">
 </head>
-<body class="login">
+<body class="login-bg">
 
-  <div class="tela-login">
+  <div class="login-card">
+
+    <!-- Imagem do topo por cima -->
     <div class="login-topo">
-      <div class="marca">
-              <img src="imagens/logo-maxboi.png" alt="MaxBoi Supermercados" style="height:72px; margin-bottom:6px;">
-        
-      </div>
-      <p>Entre para continuar</p>
+      <img src="imagens/topo-login.png" alt="MaxBoi Supermercados — Clube de Ofertas">
     </div>
 
+    <!-- Corpo claro que sobe por trás da imagem -->
     <div class="login-corpo">
+
+      <div class="login-divisor">
+        <span class="linha"></span>
+        <strong>Entre para continuar</strong>
+        <span class="linha"></span>
+      </div>
+
+      <!-- Login -->
       <form id="formLogin">
-        <label>E-mail</label>
-        <input type="email" id="campoEmail" required>
+        <label class="label-icone">
+          <span class="ic-label">✉</span> E-mail
+        </label>
+        <div class="campo-icone">
+          <input type="email" id="campoEmail" placeholder="Digite seu e-mail" required>
+        </div>
 
-        <label>Senha</label>
-        <input type="password" id="campoSenha" required>
+        <label class="label-icone">
+          <span class="ic-label">🔒</span> Senha
+        </label>
+        <div class="campo-icone">
+          <input type="password" id="campoSenha" placeholder="Digite sua senha" required>
+          <button type="button" class="btn-olho" onclick="alternarSenha()" title="Mostrar/ocultar senha">👁</button>
+        </div>
 
-        <button type="submit" class="btn-entrar">Entrar</button>
+        <button type="submit" class="btn-entrar">
+          <span>Entrar</span>
+          <span class="seta">›</span>
+        </button>
       </form>
 
-      <button class="btn-cadastrar" onclick="mostrarCadastro()">Criar conta</button>
+      <button class="btn-cadastrar" onclick="mostrarCadastro()">
+        <span class="icone-cad">👤+</span>
+        Criar conta
+      </button>
 
+      <!-- Cadastro -->
       <form id="formCadastro" style="display:none">
-        <label>Nome</label>
-        <input type="text" id="cadNome" required>
+        <label class="label-icone">
+          <span class="ic-label">👤</span> Nome
+        </label>
+        <div class="campo-icone">
+          <input type="text" id="cadNome" placeholder="Digite seu nome" required>
+        </div>
 
-        <label>E-mail</label>
-        <input type="email" id="cadEmail" required>
+        <label class="label-icone">
+          <span class="ic-label">✉</span> E-mail
+        </label>
+        <div class="campo-icone">
+          <input type="email" id="cadEmail" placeholder="Digite seu e-mail" required>
+        </div>
 
-        <label>Senha</label>
-        <input type="password" id="cadSenha" required minlength="6">
+        <label class="label-icone">
+          <span class="ic-label">🔒</span> Senha
+        </label>
+        <div class="campo-icone">
+          <input type="password" id="cadSenha" placeholder="Crie uma senha (mín. 6)" required minlength="6">
+        </div>
 
-        <button type="submit" class="btn-entrar">Cadastrar</button>
+        <button type="submit" class="btn-entrar">
+          <span>Cadastrar</span>
+          <span class="seta">›</span>
+        </button>
         <button type="button" class="btn-cadastrar" onclick="mostrarLogin()">Já tenho conta</button>
       </form>
 
       <p id="mensagem" class="erro"></p>
     </div>
 
+    <!-- Rodapé -->
     <div class="login-rodape">
-      MaxBoi Supermercados · Compre com praticidade
+      <img src="icones/cesta.png" alt="" class="icone-rodape">
+      <span>MaxBoi Supermercados · Compre com praticidade</span>
     </div>
   </div>
 
@@ -64,14 +104,19 @@
       document.getElementById("formCadastro").style.display = "block";
       document.getElementById("mensagem").textContent = "";
     }
+
     function mostrarLogin() {
       document.getElementById("formCadastro").style.display = "none";
       document.getElementById("formLogin").style.display = "block";
-      document.querySelector(".btn-cadastrar").style.display = "block";
+      document.querySelector(".btn-cadastrar").style.display = "flex";
       document.getElementById("mensagem").textContent = "";
     }
 
-    // ===== Login =====
+    function alternarSenha() {
+      const campo = document.getElementById("campoSenha");
+      campo.type = campo.type === "password" ? "text" : "password";
+    }
+
     document.getElementById("formLogin").addEventListener("submit", async function (e) {
       e.preventDefault();
       const email = document.getElementById("campoEmail").value.trim();
@@ -85,7 +130,6 @@
       await redirecionarPorPapel();
     });
 
-    // ===== Cadastro (sempre como cliente) =====
     document.getElementById("formCadastro").addEventListener("submit", async function (e) {
       e.preventDefault();
       const nome = document.getElementById("cadNome").value.trim();
@@ -108,7 +152,6 @@
       await redirecionarPorPapel();
     });
 
-    // ===== Redireciona conforme o papel =====
     async function redirecionarPorPapel() {
       const user = await obterUsuario();
       if (!user) return;
@@ -126,7 +169,6 @@
       else window.location.href = "index.html";
     }
 
-    // Se já estiver logado ao abrir o login, redireciona
     (async () => {
       const user = await obterUsuario();
       if (user) await redirecionarPorPapel();

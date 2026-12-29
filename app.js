@@ -31,7 +31,22 @@ async function verificarLojaAtiva() {
   return data.valor === "true";
 }
 
-// ===== Endereço no topo =====
+// ===== Menu lateral =====
+function abrirMenuLateral() {
+  const m = document.getElementById("menuLateral");
+  const f = document.getElementById("menuLateralFundo");
+  if (m) m.classList.add("aberto");
+  if (f) f.classList.add("aberto");
+}
+
+function fecharMenuLateral() {
+  const m = document.getElementById("menuLateral");
+  const f = document.getElementById("menuLateralFundo");
+  if (m) m.classList.remove("aberto");
+  if (f) f.classList.remove("aberto");
+}
+
+// ===== Endereço =====
 async function carregarEnderecoCliente() {
   const cliente = obterCliente();
   const el = document.getElementById("enderecoCliente");
@@ -41,6 +56,11 @@ async function carregarEnderecoCliente() {
   } else {
     el.textContent = "Definir endereço";
   }
+}
+
+function abrirCadastroEndereco() {
+  const modal = document.getElementById("modalCadastro");
+  if (modal) modal.classList.add("aberto");
 }
 
 // ===== Produtos =====
@@ -77,36 +97,35 @@ async function carregarProdutos() {
   renderizarHome();
 }
 
-// ===== Categorias =====
+// ===== Categorias fixas (5 principais) =====
 function renderizarCategorias() {
   const container = document.getElementById("listaCategorias");
   if (!container) return;
 
-  const categorias = ["Todos", ...new Set(produtos.map(p => p.categoria || "Geral"))];
-
-  const icones = {
-    Todos: "🛒",
-    Açougue: "🥩",
-    Padaria: "🥖",
-    Alimentos: "🥫",
-    Hortifruti: "🥬",
-    Limpeza: "🧼",
-    Bebidas: "🥤",
-    Laticínios: "🧀",
-    Bazar: "🍽️",
-    Geral: "📦",
-  };
+  const categorias = [
+    { nome: "Açougue", arquivo: "acougue.png" },
+    { nome: "Hortifruti", arquivo: "hortifruti.png" },
+    { nome: "Padaria", arquivo: "padaria.png" },
+    { nome: "Mercearia", arquivo: "cesta.png" },
+    { nome: "Bebidas", arquivo: "cerveja.png" },
+  ];
 
   container.innerHTML = "";
   categorias.forEach(cat => {
     const btn = document.createElement("button");
-    btn.className = "categoria" + (cat === categoriaAtiva ? " ativa" : "");
+    btn.className = "categoria" + (cat.nome === categoriaAtiva ? " ativa" : "");
+
     btn.innerHTML = `
-      <div class="icone">${icones[cat] || "📦"}</div>
-      <small>${cat}</small>
+      <div class="icone">
+        <img src="icones/${cat.arquivo}" alt="${cat.nome}"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <span style="display:none; font-size:1.8rem;">📦</span>
+      </div>
+      <small>${cat.nome}</small>
     `;
+
     btn.onclick = () => {
-      categoriaAtiva = cat;
+      categoriaAtiva = (categoriaAtiva === cat.nome) ? "Todos" : cat.nome;
       produtosVisiveis = 12;
       renderizarCategorias();
       renderizarHome();
@@ -115,13 +134,33 @@ function renderizarCategorias() {
   });
 }
 
-// ===== Home com seções =====
+// ===== Filtro de categoria (agrupa Mercearia) =====
+function produtoPertenceCategoria(p, cat) {
+  if (cat === "Todos") return true;
+  const c = String(p.categoria || "Geral").trim();
+  const normal = s => String(s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+
+  if (cat === "Mercearia") {
+    return ["mercearia", "alimentos", "limpeza", "laticinios", "bazar", "geral", "mercearia seca"]
+      .includes(normal(c));
+  }
+  if (cat === "Bebidas") {
+    return ["bebidas", "cerveja", "mercearia liquida"].includes(normal(c));
+  }
+  return normal(c) === normal(cat);
+}
+
+// ===== Home =====
 function renderizarHome() {
   const main = document.getElementById("conteudoHome");
   const busca = (document.getElementById("campoBusca")?.value || "").toLowerCase();
 
   let filtrados = produtos.filter(p => {
-    const matchCategoria = categoriaAtiva === "Todos" || (p.categoria || "Geral") === categoriaAtiva;
+    const matchCategoria = produtoPertenceCategoria(p, categoriaAtiva);
     const matchBusca = !busca || p.nome.toLowerCase().includes(busca);
     return matchCategoria && matchBusca;
   });
@@ -143,11 +182,17 @@ function renderizarHome() {
     html += `
       <section class="secao">
         <div class="secao-cabecalho">
-          <h3>Promoções</h3>
+          <h3>Ofertas em Destaque</h3>
+          <button onclick="filtrarOfertas()">Ver todas ›</button>
         </div>
         <div class="linha-produtos">
-          ${ofertas.map(p => cardProdutoHTML(p)).join("")}
+          ${ofertas.slice(0, produtosVisiveis).map(p => cardProdutoHTML(p)).join("")}
         </div>
+        ${ofertas.length > produtosVisiveis ? `
+          <div class="ver-mais-container">
+            <button class="btn-ver-mais" onclick="mostrarMaisProdutos()">Ver mais</button>
+          </div>
+        ` : ""}
       </section>
     `;
   }
@@ -177,9 +222,7 @@ function renderizarHome() {
       </div>
       ${demais.length > produtosVisiveis ? `
         <div class="ver-mais-container">
-          <button class="btn-ver-mais" onclick="mostrarMaisProdutos()">
-            Ver mais
-          </button>
+          <button class="btn-ver-mais" onclick="mostrarMaisProdutos()">Ver mais</button>
         </div>
       ` : ""}
     </section>
@@ -200,7 +243,7 @@ function cardProdutoHTML(p) {
     : null;
 
   const imagem = p.imagem_url
-    ? `<img src="${p.imagem_url}" alt="${p.nome}" style="width:100%; height:90px; object-fit:contain;">`
+    ? `<img src="${p.imagem_url}" alt="${p.nome}">`
     : `<div class="imagem">${p.emoji || "📦"}</div>`;
 
   return `
@@ -209,7 +252,6 @@ function cardProdutoHTML(p) {
       ${imagem}
       <div class="nome">${p.nome}</div>
       <div class="preco-linha">
-        ${p.oferta && p.preco_oferta ? `<span class="preco-antigo">R$ ${Number(p.preco).toFixed(2).replace(".", ",")}</span>` : ""}
         <span class="preco">R$ ${Number(precoFinal).toFixed(2).replace(".", ",")}</span>
       </div>
       <button class="btn-add" onclick="adicionarAoCarrinho(${p.id})">+</button>
@@ -230,6 +272,37 @@ function irParaHome() {
   renderizarCategorias();
   renderizarHome();
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function filtrarOfertas() {
+  const ofertas = produtos.filter(p => p.oferta && p.preco_oferta);
+  const main = document.getElementById("conteudoHome");
+  if (ofertas.length === 0) {
+    main.innerHTML = '<div class="vazio">Nenhuma oferta no momento.</div>';
+    return;
+  }
+  main.innerHTML = `
+    <section class="secao">
+      <div class="secao-cabecalho"><h3>Ofertas</h3></div>
+      <div class="linha-produtos">
+        ${ofertas.map(p => cardProdutoHTML(p)).join("")}
+      </div>
+    </section>
+  `;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function irParaOfertas() {
+  filtrarOfertas();
+}
+
+function irParaCategorias() {
+  const el = document.getElementById("listaCategorias");
+  if (el) el.scrollIntoView({ behavior: "smooth" });
+}
+
+function irParaClube() {
+  alert("Clube de Ofertas em breve!");
 }
 
 // ===== Carrinho =====
@@ -260,7 +333,6 @@ function atualizarBarraCarrinho() {
   if (qtdEl) qtdEl.textContent = qtd === 1 ? "1 item" : `${qtd} itens`;
 }
 
-// ===== Modal do carrinho =====
 function abrirCarrinho() {
   renderizarCarrinho();
   document.getElementById("modalFundo").classList.add("aberto");
@@ -460,16 +532,16 @@ function fecharPerfil() {
   document.getElementById("modalPerfil").classList.remove("aberto");
 }
 
-
-// ===== Carrossel do banner =====
+// ===== Banner carrossel =====
 function renderizarBanner(listaProdutos) {
   const track = document.getElementById("bannerTrack");
   const dots = document.getElementById("bannerDots");
   if (!track) return;
 
   const nomes = ["banner-1", "banner-2", "banner-3", "banner-4", "banner-5"];
+  const extensoes = ["png", "jpg", "jpeg", "webp"];
 
-  carregarBannersPng(nomes).then(imagens => {
+  carregarBannersPorExtensao(nomes, extensoes).then(imagens => {
     if (imagens.length > 0) {
       montarBannerImagens(imagens, track, dots);
     } else {
@@ -478,18 +550,21 @@ function renderizarBanner(listaProdutos) {
   });
 }
 
-async function carregarBannersPng(nomes) {
+async function carregarBannersPorExtensao(nomes, extensoes) {
   const encontrados = [];
 
   for (const nome of nomes) {
-    const caminho = `banners/${nome}.png`;
-    const ok = await imagemExiste(caminho);
-    if (ok) {
-      encontrados.push(caminho);
-    } else if (encontrados.length === 0) {
-      // Se o banner-1 não existe, para de procurar
-      break;
+    let achou = false;
+    for (const ext of extensoes) {
+      const caminho = `banners/${nome}.${ext}`;
+      const ok = await imagemExiste(caminho);
+      if (ok) {
+        encontrados.push(caminho);
+        achou = true;
+        break;
+      }
     }
+    if (!achou && encontrados.length === 0) break;
   }
   return encontrados;
 }

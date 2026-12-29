@@ -6,12 +6,39 @@
   <title>MaxBoi Supermercados</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="tema.css">
-  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="home.css?v=3">
 </head>
 <body class="home">
 
-  <!-- Cabeçalho escuro -->
+  <!-- Menu lateral (drawer) -->
+  <div class="menu-lateral-fundo" id="menuLateralFundo" onclick="fecharMenuLateral()"></div>
+
+  <aside class="menu-lateral" id="menuLateral">
+    <div class="menu-lateral-topo">
+      <div class="marca">
+        <span class="nome">MaxBoi</span>
+        <span class="slogan">Supermercados</span>
+      </div>
+      <button class="btn-fechar-menu" onclick="fecharMenuLateral()">✕</button>
+    </div>
+
+    <nav class="menu-lateral-links">
+      <button onclick="fecharMenuLateral(); irParaHome()">🏠 Início</button>
+      <button onclick="fecharMenuLateral(); abrirMeusPedidos()">📦 Meus pedidos</button>
+      <button onclick="fecharMenuLateral(); abrirPerfil()">👤 Minha conta</button>
+      <button onclick="fecharMenuLateral(); irParaOfertas()">🏷️ Ofertas</button>
+      <button onclick="fecharMenuLateral(); irParaCategorias()">▦ Categorias</button>
+      <hr>
+      <button class="sair" onclick="fecharMenuLateral(); sair()">🚪 Sair</button>
+    </nav>
+  </aside>
+
+  <!-- Header -->
   <header class="home-header">
+    <button class="btn-menu" onclick="abrirMenuLateral()">
+      <img src="icones/categorias.png" alt="Menu">
+    </button>
+
     <div class="home-logo">
       <img src="imagens/logo-maxboi.png" alt="MaxBoi Supermercados"
            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -21,48 +48,72 @@
       </div>
     </div>
 
-    <div class="endereco-box">
-      <span class="pin">📍</span>
-      <div class="endereco-texto">
-        <small>Entregar em</small>
-        <strong id="enderecoCliente">Definir endereço</strong>
-      </div>
-      <span class="seta">▾</span>
-    </div>
+    <button class="btn-sino" onclick="abrirMeusPedidos()">
+      <img src="icones/notificacoes.png" alt="Notificações">
+    </button>
+  </header>
 
+  <!-- Endereço -->
+  <div class="faixa-endereco" onclick="abrirCadastroEndereco()">
+    <span class="pin">📍</span>
+    <div class="endereco-texto">
+      <small>ENTREGAR EM</small>
+      <strong id="enderecoCliente">Definir endereço</strong>
+    </div>
+    <img src="icones/seta.png" alt="" class="icone-seta">
+  </div>
+
+  <!-- Busca -->
+  <div class="faixa-busca">
     <div class="busca-box">
       <span>🔍</span>
       <input type="search" id="campoBusca" placeholder="Buscar um produto" oninput="filtrarProdutos()">
     </div>
-  </header>
-
-  <!-- Overlay de loja pausada (fora do header, cobre a tela toda) -->
-  <div id="overlayLojaPausada" class="overlay-pausada" style="display:none">
-    <div class="overlay-box">
-      <h2>Loja temporariamente indisponível</h2>
-      <p>Estamos em manutenção ou pausa. Volte em breve.</p>
-      <button onclick="sair()">Sair</button>
-    </div>
   </div>
 
-  <!-- Banner promocional em carrossel (único) -->
+  <!-- Clube de Ofertas -->
+  <div class="clube-ofertas">
+    <img src="icones/megafone.png" alt="" class="icone-megafone">
+    <span>Clube de Ofertas</span>
+  </div>
+
+  <!-- Banner carrossel -->
   <section class="banner-carrossel" id="bannerCarrossel">
     <div class="banner-track" id="bannerTrack"></div>
     <button class="banner-nav prev" onclick="moverBanner(-1)">‹</button>
     <button class="banner-nav next" onclick="moverBanner(1)">›</button>
-    <div class="banner-dots" id="bannerDots"></div>
   </section>
+  <div class="banner-dots" id="bannerDots"></div>
 
-  <!-- Categorias (única) -->
+  <!-- Categorias -->
   <section class="categorias" id="listaCategorias"></section>
 
   <!-- Conteúdo dinâmico -->
   <main id="conteudoHome"></main>
 
+  <!-- Mini banners -->
+  <section class="mini-banners">
+    <a class="mini-card enquete" href="#">
+      <img src="icones/grafico.png" alt="" class="mini-icone">
+      <div>
+        <strong>Enquete da Semana</strong>
+        <small>Participe e dê sua opinião!</small>
+      </div>
+      <img src="icones/seta.png" alt="" class="mini-seta">
+    </a>
+    <a class="mini-card whatsapp" href="https://wa.me/5511999999999" target="_blank">
+      <img src="icones/whatsapp.png" alt="" class="mini-icone">
+      <div>
+        <strong>Receba as Ofertas no WhatsApp</strong>
+      </div>
+      <img src="icones/seta.png" alt="" class="mini-seta">
+    </a>
+  </section>
+
   <!-- Barra flutuante do carrinho -->
   <div class="barra-carrinho-flutuante" id="barraCarrinho" onclick="abrirCarrinho()">
     <div class="barra-esquerda">
-      <span class="icone-carrinho">🛒</span>
+      <img src="icones/carrinho.png" alt="" class="icone-carrinho-img">
       <div>
         <small>Total</small>
         <strong id="totalBarra">R$ 0,00</strong>
@@ -77,24 +128,37 @@
   <!-- Menu inferior -->
   <nav class="menu-inferior">
     <button class="ativo" onclick="irParaHome()">
-      <span>🏠</span>
+      <img src="icones/inicio.png" alt="Início">
       <small>Início</small>
     </button>
-    <button onclick="abrirMeusPedidos()">
-      <span>📦</span>
-      <small>Pedidos</small>
+    <button onclick="irParaOfertas()">
+      <img src="icones/ofertas.png" alt="Ofertas">
+      <small>Ofertas</small>
+    </button>
+    <button onclick="irParaCategorias()">
+      <img src="icones/categorias.png" alt="Categorias">
+      <small>Categorias</small>
+    </button>
+    <button onclick="irParaClube()">
+      <img src="icones/megafone.png" alt="Clube de Ofertas">
+      <small>Clube</small>
     </button>
     <button onclick="abrirPerfil()">
-      <span>👤</span>
-      <small>Perfil</small>
-    </button>
-    <button onclick="sair()">
-      <span>🚪</span>
-      <small>Sair</small>
+      <img src="icones/perfil.png" alt="Minha Conta">
+      <small>Minha Conta</small>
     </button>
   </nav>
 
-  <!-- Modal do carrinho (único, com botão Limpar) -->
+  <!-- Overlay loja pausada -->
+  <div id="overlayLojaPausada" class="overlay-pausada" style="display:none">
+    <div class="overlay-box">
+      <h2>Loja temporariamente indisponível</h2>
+      <p>Estamos em manutenção ou pausa. Volte em breve.</p>
+      <button onclick="sair()">Sair</button>
+    </div>
+  </div>
+
+  <!-- Modal do carrinho -->
   <div class="modal-fundo" id="modalFundo">
     <div class="modal">
       <div class="modal-cabecalho">
@@ -142,7 +206,7 @@
     </div>
   </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
   <script src="auth.js"></script>
   <script src="app.js"></script>
